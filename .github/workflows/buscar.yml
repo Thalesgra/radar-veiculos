@@ -1,0 +1,37 @@
+name: Buscar veículos
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # a cada 30 minutos, o dia todo
+  workflow_dispatch:          # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buscar-veiculos
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Buscar anúncios e conferir pedidos
+        env:
+          ML_ACCESS_TOKEN: ${{ secrets.ML_ACCESS_TOKEN }}
+          PEDIDOS_SENHA: ${{ secrets.PEDIDOS_SENHA }}
+        run: python -m scraper.main
+      - name: Salvar resultado
+        run: |
+          git config user.name "robo-veiculos"
+          git config user.email "robo@users.noreply.github.com"
+          git add docs/data data
+          git diff --cached --quiet || git commit -m "Atualiza anúncios $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
+          git pull --rebase -X ours || true
+          git push
