@@ -20,8 +20,8 @@
   .topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .topo img{height:46px;width:auto;display:block}
   .cfg{border:0;background:var(--chip);border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer}
-  .abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-  .abas button{border:0;background:none;padding:12px 6px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;cursor:pointer}
+  .abas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+  .abas button{border:0;background:none;padding:12px 4px;font-size:15px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;cursor:pointer}
   .abas button.on{color:var(--brand);border-bottom-color:var(--brand)}
   .abas .n{display:inline-block;background:var(--laranja);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-left:4px;vertical-align:2px}
   main{max-width:1100px;margin:0 auto;padding:14px}
@@ -91,6 +91,26 @@
   .lojabtn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--brand);text-decoration:underline;cursor:pointer;text-align:left}
   .filtro-loja{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--brand2);color:#1e3a8a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700}
   .filtro-loja button{border:0;background:#fff;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+  .opcoes{display:flex;flex-wrap:wrap;gap:6px}
+  .opcoes label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:99px;padding:10px 14px;font-weight:600;font-size:15px;cursor:pointer;background:#fff}
+  .opcoes input{accent-color:var(--brand)}
+  .opcoes label:has(input:checked){background:var(--brand2);border-color:var(--brand);color:#1e3a8a}
+  select.campo{appearance:auto}
+  .etq{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--chip)}
+  .etq.venda{background:#dcfce7;color:#166534}.etq.neg{background:#e0e7ff;color:#3730a3}.etq.perda{background:#fee2e2;color:#991b1b}
+  .linhas{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--muted)}
+  .retornos{background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:12px 14px;margin-top:12px}
+  .retornos b{display:block;margin-bottom:6px}
+  .retornos button{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:10px;padding:10px;margin-top:6px;font-size:15px;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+  .kpi{background:var(--brand2);border-radius:14px;padding:12px}
+  .kpi b{display:block;font-size:30px;line-height:1.1;color:var(--brand)}
+  .kpi span{font-size:13.5px;color:#334155}
+  .grade-rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .grade-rel .caixa{margin:0}
+  .barra{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+  .barra i{display:block;height:12px;border-radius:6px;background:var(--brand)}
+  .barra em{font-style:normal;font-weight:700;min-width:28px;text-align:right}
   .status{font-size:12.5px;color:var(--muted);margin-top:16px;text-align:center}
   .amostra{font-size:14px;font-weight:700;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 </style>
@@ -102,8 +122,9 @@
     <button class="cfg" id="abrirConfig" title="Configurações" aria-label="Configurações">⚙️</button>
   </div>
   <nav class="abas">
-    <button id="abaProcurar" class="on">🔍 Procurar carro</button>
+    <button id="abaProcurar" class="on">🔍 Procurar</button>
     <button id="abaClientes">👥 Clientes <span class="n" id="nClientes" hidden>0</span></button>
+    <button id="abaRelatorios">📊 Relatórios</button>
   </nav>
 </header>
 
@@ -157,23 +178,65 @@
 
   <!-- ================= CLIENTES ================= -->
   <section class="tela" id="telaClientes">
-    <button class="btn azul" id="novoCliente" style="width:100%;font-size:17px">+ Cadastrar cliente</button>
-    <div class="aviso" id="avisoCfg" hidden>Para salvar os clientes em todos os celulares e receber avisos, toque em ⚙️ (lá em cima) uma vez.</div>
+    <button class="btn azul" id="novoCliente" style="width:100%;font-size:17px">+ Novo atendimento</button>
+    <div class="aviso" id="avisoCfg" hidden>Para salvar os atendimentos em todos os celulares e receber avisos, toque em ⚙️ (lá em cima) uma vez.</div>
+    <div class="retornos" id="retornos" hidden></div>
 
     <form class="caixa" id="formCliente" hidden style="margin-top:12px">
-      <h2>Novo cliente</h2>
-      <label for="cNome">Nome</label><input class="campo" id="cNome" autocomplete="off" required>
-      <label for="cTel">Celular</label><input class="campo" id="cTel" type="tel" inputmode="tel" placeholder="(17) 99999-9999">
-      <label for="cQuer">Que carro ele quer? Escreva do seu jeito</label>
-      <textarea class="campo" id="cQuer" placeholder="ex.: Strada Freedom 2020 até 90 mil, branca" required></textarea>
+      <h2 id="formTitulo">Novo atendimento</h2>
+      <label>Vendedor responsável *</label>
+      <div class="opcoes" id="cVend"></div>
+      <label for="cNome">Nome do cliente *</label><input class="campo" id="cNome" autocomplete="off" required>
+      <label for="cTel">Telefone / WhatsApp *</label><input class="campo" id="cTel" type="tel" inputmode="tel" placeholder="(17) 99999-9999" required>
+      <label for="cQuer">Veículo de interesse * <span class="dica">(escreva do seu jeito)</span></label>
+      <input class="campo" id="cQuer" placeholder="ex.: Strada Freedom 2020 branca" autocomplete="off" required>
       <div class="entendi" id="cEntendi"></div>
-      <label for="cObs">Observação (opcional)</label><input class="campo" id="cObs" placeholder="ex.: tem um Gol 2015 para dar de entrada" autocomplete="off">
-      <div class="acoes" style="margin-top:14px"><button type="button" class="cinza" id="cancelaCliente">Cancelar</button><button class="azul" style="flex:2">Salvar cliente</button></div>
+      <label for="cFaixa">Quanto pretende investir? *</label>
+      <select class="campo" id="cFaixa" required></select>
+      <label for="cTroca">Tem veículo para troca? Qual modelo e ano?</label>
+      <input class="campo" id="cTroca" placeholder="ex.: Gol 2015" autocomplete="off">
+      <label>Forma de pagamento pretendida *</label>
+      <div class="opcoes" id="cPag"></div>
+      <label for="cOrigem">Como conheceu a D'Thales?</label>
+      <select class="campo" id="cOrigem"></select>
+      <label for="cRes">Resultado do atendimento *</label>
+      <select class="campo" id="cRes" required></select>
+      <label for="cRet">Data para retornar o contato</label>
+      <input class="campo" id="cRet" type="date">
+      <label for="cObs">Observações</label>
+      <textarea class="campo" id="cObs" placeholder="ex.: quer ver o carro no sábado"></textarea>
+      <p class="dica erro" id="cErro"></p>
+      <div class="acoes" style="margin-top:14px"><button type="button" class="cinza" id="cancelaCliente">Cancelar</button><button class="azul" style="flex:2">Salvar atendimento</button></div>
     </form>
 
-    <div style="margin:14px 0 8px"><input class="campo" id="qCli" type="search" placeholder="Procurar cliente pelo nome…" autocomplete="off"></div>
+    <div style="margin:14px 0 8px;display:grid;grid-template-columns:1fr auto;gap:8px">
+      <input class="campo" id="qCli" type="search" placeholder="Procurar por nome, telefone ou carro…" autocomplete="off">
+      <select class="campo" id="fCliSit" style="width:auto"><option value="abertos">Em aberto</option><option value="todos">Todos</option><option value="venda">Vendas</option></select>
+    </div>
     <div id="clientes"></div>
     <div class="dica" id="syncInfo"></div>
+    <div class="caixa" style="margin-top:16px">
+      <h2 style="font-size:16px">📥 Trazer atendimentos do Google Forms</h2>
+      <p class="dica">Na planilha de respostas: Arquivo → Fazer download → <b>Valores separados por vírgula (.csv)</b>. Depois escolha o arquivo aqui. Quem já foi trazido não é repetido.</p>
+      <label class="btn cinza" style="display:block;text-align:center;margin:0">Escolher arquivo .csv<input type="file" id="importCsv" accept=".csv,text/csv,text/plain" hidden></label>
+      <p class="dica" id="importInfo"></p>
+    </div>
+  </section>
+
+  <section class="tela" id="telaRelatorios">
+    <div class="caixa">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">📊 Relatório de atendimentos</h2>
+        <select class="campo" id="rPeriodo" style="width:auto"><option value="hoje">Hoje</option><option value="semana">Últimos 7 dias</option><option value="mes" selected>Este mês</option><option value="mesPassado">Mês passado</option><option value="tudo">Desde o começo</option></select>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="grade-rel" id="relatorio"></div>
+    <div class="caixa">
+      <h2 style="font-size:16px">Baixar a lista completa</h2>
+      <p class="dica">Abre no Excel ou no Google Planilhas, com todos os atendimentos do período escolhido.</p>
+      <button class="btn cinza" id="baixarCsv" style="width:100%">⬇️ Baixar planilha (.csv)</button>
+    </div>
   </section>
 </main>
 
@@ -209,7 +272,7 @@ let dados = {anuncios: [], fontes: []}, filtrados = [], limite = 30, soHoje = fa
 
 // ================== ENTENDER O QUE FOI ESCRITO ==================
 const CORES = {branco:"branco",branca:"branco",prata:"prata",preto:"preto",preta:"preto",cinza:"cinza",vermelho:"vermelho",vermelha:"vermelho",azul:"azul",verde:"verde",amarelo:"amarelo",amarela:"amarelo",marrom:"marrom",bege:"bege",dourado:"dourado",dourada:"dourado",vinho:"vinho",laranja:"laranja",grafite:"grafite",chumbo:"chumbo"};
-const IGNORAR = new Set(["de","do","da","a","o","e","ate","ano","anos","mil","reais","rs","carro","carros","cor","com","para","pra","um","uma","quero","procuro","procura","acima","partir","mais","novo","km","entre","no","na","em","modelo","valor","preco","por","ou"]);
+const IGNORAR = new Set(["de","do","da","a","o","e","ate","ano","anos","mil","reais","rs","carro","carros","cor","com","para","pra","um","uma","quero","procuro","procura","acima","partir","mais","novo","km","entre","no","na","em","modelo","valor","preco","por","ou","outro","outra","outros","similar","parecido","equivalente","tipo","qualquer","algum","alguma"]);
 const numero = s => { s = s.replace(/\./g, "").replace(",", "."); return parseFloat(s); };
 function interpretar(texto){
   let t = " " + norm(texto).replace(/r\$\s*/g, " ") + " ";
@@ -217,6 +280,9 @@ function interpretar(texto){
   const valor = (n, mil) => { let v = numero(n); if (mil || v < 1000) v *= 1000; return Math.round(v); };
   // km: "ate 80 mil km", "80.000 km"
   t = t.replace(/(?:ate\s+)?([\d.,]+)\s*(mil|k)?\s*km\b/g, (m, n, mil) => { e.fKm = valor(n, mil); return " "; });
+  // "ate 2015" = ano máximo; "a partir de 2018" / "2018 pra cima" = ano mínimo
+  t = t.replace(/\bate\s+((?:19|20)\d{2})\b/g, (m, a) => { e.fAnoMax = +a; return " "; });
+  t = t.replace(/\b(?:a partir de|depois de)\s+((?:19|20)\d{2})\b|\b((?:19|20)\d{2})\s+(?:pra|para)\s+cima\b/g, (m, a, b) => { e.fAnoMin = +(a || b); return " "; });
   // faixa de preço: "de 50 a 90 mil", "50 a 90 mil", "entre 50 e 90 mil"
   t = t.replace(/(?:de|entre)?\s*([\d.,]+)\s*(mil|k)?\s*(?:a|e|ate)\s*([\d.,]+)\s*(mil|k)\b/g, (m, a, ma, b, mb) => {
     const x = valor(a, ma || mb), y = valor(b, mb); if (x >= 1000 && y > x){ e.fPrecoMin = x; e.fPrecoMax = y; return " "; } return m; });
@@ -239,7 +305,7 @@ function resumo(e){
   const p = [];
   if (e.q) p.push(`<b>${esc(titulo(e.q))}</b>`);
   if ((e.tipos||[]).length) p.push(e.tipos[0]);
-  if (e.fAnoMin && e.fAnoMax) p.push(`ano ${e.fAnoMin} a ${e.fAnoMax}`); else if (e.fAnoMin) p.push(`ano ${e.fAnoMin} ou mais novo`);
+  if (e.fAnoMin && e.fAnoMax) p.push(`ano ${e.fAnoMin} a ${e.fAnoMax}`); else if (e.fAnoMin) p.push(`ano ${e.fAnoMin} ou mais novo`); else if (e.fAnoMax) p.push(`ano até ${e.fAnoMax}`);
   if (e.fPrecoMin && e.fPrecoMax) p.push(`de ${brl(+e.fPrecoMin)} a ${brl(+e.fPrecoMax)}`); else if (e.fPrecoMax) p.push(`até ${brl(+e.fPrecoMax)}`);
   if (e.fKm) p.push(`até ${(+e.fKm).toLocaleString("pt-BR")} km`);
   if (e.fCor) p.push(titulo(e.fCor));
@@ -440,52 +506,239 @@ async function sincronizar(){
   catch(e){ info("⚠️ " + e.message); }
 }
 
+// ================== ATENDIMENTOS (mesmas perguntas do formulário da loja) ==================
+const VENDEDORES = ["THALES", "FELIPE", "Outro"];
+const FAIXAS = [["Até R$ 20 mil", 0, 20000], ["Acima de R$ 20 mil até R$ 40 mil", 20000, 40000], ["Acima de R$ 40 mil até R$ 60 mil", 40000, 60000],
+  ["Acima de R$ 60 mil até R$ 80 mil", 60000, 80000], ["Acima de R$ 80 mil até R$ 100 mil", 80000, 100000], ["Acima de R$ 100 mil até R$ 150 mil", 100000, 150000],
+  ["Acima de R$ 150 mil", 150000, ""], ["Ainda não definido", "", ""]];
+const PAGAMENTOS = ["À vista", "Financiamento", "Veículo na troca", "Ainda não definido"];
+const ORIGENS = ["Instagram", "Facebook", "Google", "Indicação", "Passou em frente à loja", "Já é cliente da loja", "Site da D'Thales", "OLX", "Marketplace do Facebook", "Outros", "Não informado"];
+const RESULTADOS = ["Em negociação", "Venda realizada", "Aguardando análise de crédito", "Financiamento não aprovado", "Não encontrou o veículo desejado",
+  "Não aceitou o preço do veículo", "Não aceitou a avaliação da troca", "Apenas pesquisando", "Outros motivos"];
+const FECHADOS = new Set(["Venda realizada"]);   // venda feita: para de procurar carro e de avisar
+const classeRes = r => r === "Venda realizada" ? "venda" : ["Em negociação", "Aguardando análise de crédito"].includes(r) ? "neg" : r ? "perda" : "";
+const opt = (lista, rotuloVazio) => (rotuloVazio ? `<option value="">${rotuloVazio}</option>` : "") + lista.map(v => `<option>${esc(v)}</option>`).join("");
+const radios = (nome, lista) => lista.map(v => `<label><input type="radio" name="${nome}" value="${esc(v)}"> ${esc(v)}</label>`).join("");
+$("cVend").innerHTML = radios("vend", VENDEDORES);
+$("cPag").innerHTML = radios("pag", PAGAMENTOS);
+$("cFaixa").innerHTML = opt(FAIXAS.map(f => f[0]), "Escolha…");
+$("cOrigem").innerHTML = opt(ORIGENS, "Escolha…");
+$("cRes").innerHTML = opt(RESULTADOS);
+const valorRadio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || "";
+const marcarRadio = (n, v) => document.querySelectorAll(`input[name=${n}]`).forEach(i => i.checked = i.value === v);
+const dataLocal = d => { const x = d || new Date(); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
+const dataBR = iso => iso ? iso.slice(0,10).split("-").reverse().join("/") : "";
+let editando = null;
+
+function estadoDoAtendimento(quer, faixa){
+  const e = interpretar(quer);
+  const f = FAIXAS.find(x => x[0] === faixa);
+  if (f && !e.fPrecoMax && !e.fPrecoMin){ e.fPrecoMin = f[1] || ""; e.fPrecoMax = f[2] || ""; }
+  return e;
+}
+const procurando = p => p.status !== "atendido" && !FECHADOS.has(p.resultado);
+
+function desenharRetornos(){
+  const hoje = dataLocal();
+  const L = pedidos.filter(p => p.retorno && p.retorno <= hoje && procurando(p)).sort((a,b) => a.retorno.localeCompare(b.retorno));
+  $("retornos").hidden = !L.length;
+  $("retornos").innerHTML = `<b>📅 Retornar contato (${L.length})</b>` + L.map(p => `<button data-id="${esc(p.id)}">${p.retorno < hoje ? "⚠️ Atrasado " + dataBR(p.retorno) : "Hoje"} · <b style="display:inline">${esc(p.nome)}</b> · ${esc(p.descricao)}</button>`).join("");
+  $("retornos").querySelectorAll("button").forEach(b => b.onclick = () => abrirForm(pedidos.find(x => x.id === b.dataset.id)));
+}
+
 function desenharClientes(){
   $("avisoCfg").hidden = configurado();
-  const abertos = pedidos.filter(p => p.status !== "atendido");
+  const abertos = pedidos.filter(procurando);
   const comCarro = abertos.filter(p => filtrar(p.estado || {}, dados.anuncios).length).length;
   $("nClientes").hidden = !comCarro; $("nClientes").textContent = comCarro;
-  const busca = norm($("qCli").value);
-  const lista = pedidos.filter(p => !busca || norm(p.nome + " " + p.telefone + " " + p.descricao).includes(busca))
-    .sort((a,b) => (a.status==="atendido") - (b.status==="atendido") || b.criado_em.localeCompare(a.criado_em));
-  if (!lista.length){ $("clientes").innerHTML = `<div class="vazio">${pedidos.length ? "Nenhum cliente com esse nome." : "Nenhum cliente cadastrado ainda.<br>Quando alguém pedir um carro que você não tem, toque em <b>+ Cadastrar cliente</b>."}</div>`; return; }
+  desenharRetornos();
+  const busca = norm($("qCli").value), sit = $("fCliSit").value;
+  const lista = pedidos.filter(p => (sit === "todos" || (sit === "venda" ? p.resultado === "Venda realizada" : procurando(p)))
+      && (!busca || norm([p.nome, p.telefone, p.descricao, p.vendedor].join(" ")).includes(busca)))
+    .sort((a,b) => b.criado_em.localeCompare(a.criado_em));
+  if (!lista.length){ $("clientes").innerHTML = `<div class="vazio">${pedidos.length ? "Nenhum atendimento aqui." : "Nenhum atendimento ainda.<br>Toque em <b>+ Novo atendimento</b> quando um cliente chegar."}</div>`; return; }
   $("clientes").innerHTML = lista.map(p => {
-    const achados = filtrar(p.estado || {}, dados.anuncios);
+    const ativo = procurando(p);
+    const achados = ativo ? filtrar(p.estado || {}, dados.anuncios) : [];
     const novos = achados.filter(a => a.data_ref && a.data_ref > p.criado_em).length;
-    const feito = p.status === "atendido";
-    const wa = whats(p.telefone, `Olá ${p.nome}! Aqui é da D'Thales Veículos. Encontramos um carro do jeito que você procura (${p.descricao}). Posso te mandar os detalhes?`);
-    return `<div class="cli${achados.length && !feito ? " achou" : ""}${feito ? " feito" : ""}" data-id="${esc(p.id)}">
-      <div class="l1"><span class="nome">${esc(p.nome)}</span><span class="data">${new Date(p.criado_em).toLocaleDateString("pt-BR")}${feito ? " · atendido" : ""}</span></div>
-      ${p.telefone ? `<div class="tel">📱 ${esc(p.telefone)}</div>` : ""}
-      <div class="quer">🚗 ${esc(p.descricao)}</div>
+    const wa = whats(p.telefone, `Olá ${p.nome}! Aqui é ${p.vendedor && p.vendedor !== "Outro" ? "o " + titulo(p.vendedor) + ", " : ""}da D'Thales Veículos. Encontramos um carro do jeito que você procura (${p.descricao}). Posso te mandar os detalhes?`);
+    return `<div class="cli${achados.length ? " achou" : ""}${ativo ? "" : " feito"}" data-id="${esc(p.id)}">
+      <div class="l1"><span class="nome">${esc(p.nome)}</span><span class="data">${new Date(p.criado_em).toLocaleDateString("pt-BR")}</span></div>
+      <div class="linhas">${p.telefone ? `<span>📱 ${esc(p.telefone)}</span>` : ""}${p.vendedor ? `<span>👤 ${esc(titulo(p.vendedor))}</span>` : ""}${p.origem ? `<span>📣 ${esc(p.origem)}</span>` : ""}</div>
+      <div class="quer">🚗 ${esc(p.descricao)}${p.faixa && p.faixa !== "Ainda não definido" ? ` <span class="dica">· ${esc(p.faixa.replace("Acima de ", "+"))}</span>` : ""}</div>
+      <div class="linhas">${p.pagamento ? `<span>💳 ${esc(p.pagamento)}</span>` : ""}${p.troca ? `<span>🔁 Troca: ${esc(p.troca)}</span>` : ""}${p.retorno ? `<span>📅 Retornar ${dataBR(p.retorno)}</span>` : ""}</div>
       ${p.obs ? `<div class="dica" style="margin:0">📝 ${esc(p.obs)}</div>` : ""}
-      <div class="res">${feito ? "✔ Atendido" : achados.length ? `✅ ${achados.length} ${achados.length > 1 ? "carros encontrados" : "carro encontrado"}${novos ? ` (${novos} novo${novos>1?"s":""})` : ""}` : "⏳ Procurando… você recebe aviso quando aparecer"}</div>
+      <div>${p.resultado ? `<span class="etq ${classeRes(p.resultado)}">${esc(p.resultado)}</span>` : ""}</div>
+      ${ativo ? `<div class="res">${achados.length ? `✅ ${achados.length} ${achados.length > 1 ? "carros encontrados" : "carro encontrado"} nas lojas${novos ? ` (${novos} novo${novos>1?"s":""})` : ""}` : "⏳ Procurando o carro… aviso quando aparecer"}</div>` : ""}
       <div class="acoes">
-        ${achados.length && !feito ? `<button class="azul" data-a="ver">Ver carros</button>` : ""}
+        ${achados.length ? `<button class="azul" data-a="ver">Ver carros</button>` : ""}
         ${wa ? `<a class="verde" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
         <button class="cinza" data-a="sites">Outros sites</button>
+        <button class="cinza" data-a="editar">✏️ Atualizar</button>
       </div>
       <div class="sites" data-sites hidden>${botoesSites(p.estado || {})}</div>
-      <div class="acoes">
-        <button class="cinza" data-a="feito">${feito ? "Reabrir" : "✔ Marcar atendido"}</button>
-        <button class="cinza" data-a="apagar">Apagar</button>
-      </div>
     </div>`;
   }).join("");
   $("clientes").querySelectorAll("button[data-a]").forEach(bt => bt.onclick = () => {
     const id = bt.closest(".cli").dataset.id, p = pedidos.find(x => x.id === id), a = bt.dataset.a;
     if (a === "sites"){ const s = bt.closest(".cli").querySelector("[data-sites]"); s.hidden = !s.hidden; }
     if (a === "ver"){ $("q").value = p.descricao; soHoje = false; mostrar("Procurar"); aplicar(); window.scrollTo({top: $("tituloLista").getBoundingClientRect().top + scrollY - 130, behavior: "smooth"}); }
-    if (a === "feito") mudar(d => { const x = d.pedidos.find(x => x.id === id); if (x) x.status = x.status === "atendido" ? "aberto" : "atendido"; });
-    if (a === "apagar"){ if (bt.dataset.ok) mudar(d => { d.pedidos = d.pedidos.filter(x => x.id !== id); }); else { bt.dataset.ok = 1; bt.textContent = "Toque de novo para apagar"; } }
+    if (a === "editar") abrirForm(p);
   });
 }
 
+function abrirForm(p){
+  editando = p ? p.id : null;
+  $("formTitulo").textContent = p ? "Atualizar atendimento" : "Novo atendimento";
+  marcarRadio("vend", p ? p.vendedor : ""); marcarRadio("pag", p ? p.pagamento : "");
+  $("cNome").value = p ? p.nome : ""; $("cTel").value = p ? p.telefone : ""; $("cQuer").value = p ? p.descricao : "";
+  $("cFaixa").value = p ? (p.faixa || "") : ""; $("cTroca").value = p ? (p.troca || "") : ""; $("cOrigem").value = p ? (p.origem || "") : "";
+  $("cRes").value = p ? (p.resultado || RESULTADOS[0]) : RESULTADOS[0]; $("cRet").value = p ? (p.retorno || "") : ""; $("cObs").value = p ? (p.obs || "") : "";
+  $("cErro").textContent = ""; $("cQuer").oninput();
+  $("formCliente").hidden = false; mostrar("Clientes");
+  setTimeout(() => { $("formCliente").scrollIntoView({behavior: "smooth"}); if (!p) $("cNome").focus(); }, 50);
+}
+$("novoCliente").onclick = () => abrirForm(null);
+$("cancelaCliente").onclick = () => { $("formCliente").hidden = true; editando = null; };
+$("cQuer").oninput = () => { const r = resumo(estadoDoAtendimento($("cQuer").value, $("cFaixa").value)); $("cEntendi").innerHTML = r ? "Vou procurar: " + r : ""; };
+$("cFaixa").onchange = () => $("cQuer").oninput();
+$("qCli").oninput = desenharClientes;
+$("fCliSit").onchange = desenharClientes;
+$("formCliente").onsubmit = ev => {
+  ev.preventDefault();
+  const vend = valorRadio("vend"), pag = valorRadio("pag");
+  if (!vend || !pag){ $("cErro").textContent = !vend ? "Escolha o vendedor responsável." : "Escolha a forma de pagamento."; return; }
+  const campos = {vendedor: vend, nome: $("cNome").value.trim(), telefone: $("cTel").value.trim(), descricao: $("cQuer").value.trim(),
+    faixa: $("cFaixa").value, troca: $("cTroca").value.trim(), pagamento: pag, origem: $("cOrigem").value, resultado: $("cRes").value,
+    retorno: $("cRet").value, obs: $("cObs").value.trim(), estado: estadoDoAtendimento($("cQuer").value, $("cFaixa").value)};
+  campos.status = FECHADOS.has(campos.resultado) ? "atendido" : "aberto";
+  const id = editando;
+  if (id) mudar(d => { const x = d.pedidos.find(x => x.id === id); if (x) Object.assign(x, campos, {atualizado_em: new Date().toISOString()}); });
+  else mudar(d => { d.pedidos = d.pedidos || []; d.pedidos.unshift(Object.assign({id: novoId(), criado_em: new Date().toISOString()}, campos)); });
+  $("formCliente").hidden = true; editando = null; window.scrollTo({top: 0});
+};
+
+
+// ================== IMPORTAR RESPOSTAS DO GOOGLE FORMS (.csv) ==================
+function lerCsv(txt){
+  const linhas = []; let lin = [], cel = "", aspas = false;
+  txt = txt.replace(/^﻿/, "");
+  for (let i = 0; i < txt.length; i++){
+    const c = txt[i];
+    if (aspas){ if (c === '"'){ if (txt[i+1] === '"'){ cel += '"'; i++; } else aspas = false; } else cel += c; continue; }
+    if (c === '"') aspas = true;
+    else if (c === "," || c === ";"){ lin.push(cel); cel = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && txt[i+1] === "\n") i++; lin.push(cel); linhas.push(lin); lin = []; cel = ""; }
+    else cel += c;
+  }
+  if (cel || lin.length){ lin.push(cel); linhas.push(lin); }
+  return linhas.filter(l => l.some(x => x.trim()));
+}
+function dataForms(v){
+  const m = String(v).trim().match(/(\d{1,4})[\/-](\d{1,2})[\/-](\d{1,4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!m) return null;
+  let [_, a, b, c, h, mi, se] = m; let ano, mes, dia;
+  if (a.length === 4){ ano = +a; mes = +b; dia = +c; } else { dia = +a; mes = +b; ano = +c; }
+  const d = new Date(ano, mes - 1, dia, +(h || 12), +(mi || 0), +(se || 0));
+  return isNaN(d) ? null : d;
+}
+const casar = (v, lista) => { const n = norm(v).replace(/^[•\s]+/, ""); return lista.find(x => norm(x) === n) || lista.find(x => n && norm(x).startsWith(n.slice(0, 8))) || ""; };
+$("importCsv").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const L = lerCsv(await f.text()); ev.target.value = "";
+  if (L.length < 2){ $("importInfo").textContent = "Arquivo vazio ou em formato diferente."; return; }
+  const cab = L[0].map(h => norm(h).replace(/\s+/g, " "));
+  const col = (...chaves) => cab.findIndex(h => chaves.some(k => h.includes(k)));
+  const ix = {data: col("carimbo", "data/hora", "timestamp"), vend: col("vendedor"), nome: col("nome"), tel: col("telefone", "whatsapp"), quer: col("veiculo de interesse", "interesse"),
+    faixa: col("valor", "investir"), troca: col("troca"), pag: col("pagamento"), res: col("resultado"), ret: col("retornar"), obs: col("observ")};
+  const origens = cab.map((h, i) => h.includes("conheceu") ? i : -1).filter(i => i >= 0);
+  if (ix.nome < 0 || ix.quer < 0){ $("importInfo").textContent = "Não reconheci as colunas. É a planilha de respostas do formulário?"; return; }
+  const novos = [];
+  for (const r of L.slice(1)){
+    const g = i => i >= 0 ? (r[i] || "").trim() : "";
+    if (!g(ix.nome) && !g(ix.quer)) continue;
+    const d = dataForms(g(ix.data)) || new Date();
+    const origem = origens.map(i => casar(g(i), ORIGENS)).find(o => o && o !== "Não informado") || casar(g(origens[0]), ORIGENS);
+    const ret = dataForms(g(ix.ret));
+    const resultado = casar(g(ix.res), RESULTADOS) || (g(ix.res) ? "Outros motivos" : "Em negociação");
+    const faixa = casar(g(ix.faixa), FAIXAS.map(x => x[0]));
+    const vend = casar(g(ix.vend), VENDEDORES) || (g(ix.vend) ? "Outro" : "");
+    novos.push({id: "forms-" + d.getTime() + "-" + (g(ix.tel).replace(/\D/g, "").slice(-4) || norm(g(ix.nome)).slice(0, 4)),
+      criado_em: d.toISOString(), vendedor: vend, nome: titulo(g(ix.nome)), telefone: g(ix.tel), descricao: g(ix.quer), faixa,
+      troca: /^n[aã]o$/i.test(g(ix.troca)) ? "" : g(ix.troca), pagamento: casar(g(ix.pag), PAGAMENTOS), origem, resultado,
+      retorno: ret ? dataLocal(ret) : "", obs: g(ix.obs), estado: estadoDoAtendimento(g(ix.quer), faixa),
+      status: FECHADOS.has(resultado) ? "atendido" : "aberto", importado: "Google Forms"});
+  }
+  const ja = new Set(pedidos.map(p => p.id));
+  const add = novos.filter(p => !ja.has(p.id));
+  if (!add.length){ $("importInfo").textContent = `Nenhum atendimento novo (${novos.length} já estavam no app).`; return; }
+  await mudar(d => { d.pedidos = d.pedidos || []; const tem = new Set(d.pedidos.map(p => p.id)); add.forEach(p => { if (!tem.has(p.id)) d.pedidos.push(p); }); });
+  $("importInfo").textContent = `✔ ${add.length} atendimento${add.length > 1 ? "s" : ""} trazido${add.length > 1 ? "s" : ""} do formulário.`;
+  $("fCliSit").value = "todos"; desenharClientes();
+};
+
+// ================== RELATÓRIOS ==================
+function noPeriodo(p, per){
+  const d = new Date(p.criado_em), h = hojeLocal();
+  if (per === "hoje") return d >= h;
+  if (per === "semana") return Date.now() - d < 7 * 864e5;
+  if (per === "mes") return d.getFullYear() === h.getFullYear() && d.getMonth() === h.getMonth();
+  if (per === "mesPassado"){ const m = new Date(h.getFullYear(), h.getMonth() - 1, 1); return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); }
+  return true;
+}
+function contar(lista, fn){ const c = {}; lista.forEach(p => { const k = fn(p); if (k) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a,b) => b[1] - a[1]); }
+function barras(titulo, pares, total){
+  if (!pares.length) return "";
+  const max = pares[0][1];
+  return `<div class="caixa"><h2 style="font-size:16px">${titulo}</h2>${pares.slice(0, 10).map(([k, n]) =>
+    `<div class="barra"><span>${esc(k)}</span><i style="width:${Math.max(4, n / max * 100)}%"></i><em>${n}${total ? ` <small style="font-weight:400;color:var(--muted)">${Math.round(n / total * 100)}%</small>` : ""}</em></div>`).join("")}</div>`;
+}
+function modeloDe(p){
+  const w = norm((p.estado && p.estado.q) || p.descricao).split(/\s+/).filter(x => x && !/^\d/.test(x));
+  const marcas = ["fiat","vw","volkswagen","chevrolet","gm","ford","toyota","honda","hyundai","jeep","renault","nissan","peugeot","citroen","mitsubishi","kia"];
+  const m = w.find(x => !marcas.includes(x));
+  return m ? titulo(m) : "";
+}
+function desenharRelatorios(){
+  const per = $("rPeriodo").value;
+  const L = pedidos.filter(p => noPeriodo(p, per));
+  const vendas = L.filter(p => p.resultado === "Venda realizada").length;
+  const neg = L.filter(p => ["Em negociação", "Aguardando análise de crédito"].includes(p.resultado)).length;
+  const hoje = dataLocal(), atrasados = pedidos.filter(p => p.retorno && p.retorno <= hoje && procurando(p)).length;
+  $("kpis").innerHTML = [[L.length, "atendimentos"], [vendas, "vendas"], [L.length ? Math.round(vendas / L.length * 100) + "%" : "–", "dos atendimentos viraram venda"], [neg, "em negociação"], [atrasados, "contatos para retornar"]]
+    .map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join("");
+  if (!L.length){ $("relatorio").innerHTML = `<div class="caixa vazio">Nenhum atendimento neste período.</div>`; return; }
+  const porDia = contar(L, p => new Date(p.criado_em).toLocaleDateString("pt-BR", {weekday: "long"}));
+  $("relatorio").innerHTML =
+    barras("🚗 Carros mais procurados", contar(L, modeloDe), L.length) +
+    barras("📣 Como conheceram a loja", contar(L, p => p.origem || "Não informado"), L.length) +
+    barras("💰 Quanto querem investir", contar(L, p => (p.faixa || "Não informado").replace("Acima de ", "+")), L.length) +
+    barras("💳 Forma de pagamento", contar(L, p => p.pagamento || "Não informado"), L.length) +
+    barras("📋 Resultado dos atendimentos", contar(L, p => p.resultado || "Não informado"), L.length) +
+    barras("👤 Atendimentos por vendedor", contar(L, p => titulo(p.vendedor || "Não informado")), L.length) +
+    barras("🏆 Vendas por vendedor", contar(L.filter(p => p.resultado === "Venda realizada"), p => titulo(p.vendedor || "Não informado")), 0) +
+    barras("📆 Dias com mais movimento", porDia, L.length);
+}
+$("rPeriodo").onchange = desenharRelatorios;
+$("baixarCsv").onclick = () => {
+  const L = pedidos.filter(p => noPeriodo(p, $("rPeriodo").value)).sort((a,b) => a.criado_em.localeCompare(b.criado_em));
+  const cols = [["Data", p => new Date(p.criado_em).toLocaleString("pt-BR")], ["Vendedor", p => p.vendedor], ["Cliente", p => p.nome], ["Telefone", p => p.telefone],
+    ["Veículo de interesse", p => p.descricao], ["Valor que pretende investir", p => p.faixa], ["Veículo para troca", p => p.troca], ["Forma de pagamento", p => p.pagamento],
+    ["Como conheceu", p => p.origem], ["Resultado", p => p.resultado], ["Retornar contato em", p => dataBR(p.retorno)], ["Observações", p => p.obs]];
+  const cel = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = "﻿" + [cols.map(c => cel(c[0])).join(";"), ...L.map(p => cols.map(c => cel(c[1](p))).join(";"))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = `atendimentos-dthales-${dataLocal()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+};
+
 // ================== EVENTOS ==================
 function mostrar(qual){
-  ["Procurar","Clientes"].forEach(n => { $("tela" + n).classList.toggle("on", n === qual); $("aba" + n).classList.toggle("on", n === qual); });
+  ["Procurar","Clientes","Relatorios"].forEach(n => { $("tela" + n).classList.toggle("on", n === qual); $("aba" + n).classList.toggle("on", n === qual); });
+  if (qual === "Relatorios") desenharRelatorios();
   window.scrollTo({top: 0});
 }
+$("abaRelatorios").onclick = () => mostrar("Relatorios");
 $("abaProcurar").onclick = () => mostrar("Procurar");
 $("abaClientes").onclick = () => { mostrar("Clientes"); desenharClientes(); };
 $("formBusca").onsubmit = ev => { ev.preventDefault(); soHoje = false; aplicar(); document.activeElement.blur(); };
@@ -495,19 +748,6 @@ $("exemplos").querySelectorAll("button").forEach(b => b.onclick = () => { $("q")
 $("tirarLoja").onclick = () => { $("fLoja").value = ""; aplicar(); };
 $("verHoje").onclick = () => { soHoje = !soHoje; aplicar(); };
 $("maisBtn").onclick = () => { limite += 30; desenhar(); };
-
-$("novoCliente").onclick = () => { $("formCliente").hidden = false; $("cNome").focus(); };
-$("cancelaCliente").onclick = () => { $("formCliente").hidden = true; };
-$("cQuer").oninput = () => { const r = resumo(interpretar($("cQuer").value)); $("cEntendi").innerHTML = r ? "Entendi: " + r : ""; };
-$("qCli").oninput = desenharClientes;
-$("formCliente").onsubmit = ev => {
-  ev.preventDefault();
-  const e = interpretar($("cQuer").value);
-  const ped = {id: novoId(), nome: $("cNome").value.trim(), telefone: $("cTel").value.trim(), descricao: $("cQuer").value.trim(),
-               obs: $("cObs").value.trim(), estado: e, criado_em: new Date().toISOString(), status: "aberto"};
-  mudar(d => { d.pedidos = d.pedidos || []; d.pedidos.unshift(ped); });
-  ["cNome","cTel","cQuer","cObs"].forEach(c => $(c).value = ""); $("cEntendi").innerHTML = ""; $("formCliente").hidden = true;
-};
 
 $("abrirConfig").onclick = () => {
   $("cfRepo").value = cfg.repo || repoPadrao(); $("cfToken").value = cfg.token || ""; $("cfSenha").value = cfg.senha || "";
