@@ -36,6 +36,12 @@
   .chips label,.chk{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:99px;padding:7px 12px;font-size:13px;color:var(--ink);margin:0;font-weight:500}
   input[type=range]{width:100%}
   .acoes{display:flex;gap:8px;margin-top:12px}
+  .manual{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .manual h3{margin:0 0 2px;font-size:14px}
+  .sites{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sites a,.sites button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;color:#fff;min-height:40px}
+  .s-olx{background:#6e0ad6}.s-wm{background:#d81b2c}.s-ml{background:#ffe600;color:#222!important}.s-fb{background:#1877f2}.s-gg{background:#4b5563}
+  .s-todos{background:var(--brand)}
   .lista-ped{display:grid;gap:8px;margin-top:10px}
   .pc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
   .pc.ok{background:#f0fdf4;border-color:#bbf7d0}.pc.feito{opacity:.55}
@@ -114,6 +120,12 @@
     <button data-p="tudo">Tudo</button>
   </div>
   <input type="hidden" id="fPeriodo" value="hoje">
+
+  <section class="manual">
+    <h3>🔎 Buscar agora nos sites que não aceitam robô</h3>
+    <div class="dica" id="manualDica" style="margin:0">Usa o que estiver na busca e nos filtros. Abre com os anúncios mais recentes primeiro.</div>
+    <div class="sites" id="sitesGlobal"></div>
+  </section>
 
   <div class="box" id="boxPedidos">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -254,7 +266,8 @@ async function carregar(){
   const at = new Date(dados.atualizado_em);
   $("sub").textContent = `${dados.origem.cidade}-${dados.origem.uf} + ${dados.raio_km} km · atualizado ${at.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`;
   $("status").innerHTML = (dados.fontes||[]).map(f =>
-    `<span class="pill ${f.ok?"ok":"bad"}" title="${esc(f.msg)}">${esc(f.fonte)}: ${f.ok ? f.qtd + " anúncios" : "falhou"}</span>`).join("");
+    `<span class="pill ${f.ok?"ok":"bad"}" title="${esc(f.msg)}">${esc(f.fonte)}: ${f.ok ? f.qtd + " anúncios" : "falhou"}</span>`).join("")
+    + `<span class="pill">OLX · Webmotors · Facebook: busca manual ↓</span>`;
   $("amostra").hidden = !(dados.fontes||[]).some(f => f.fonte === "Demonstração");
   montarOpcoes();
   montarLojas();
@@ -345,6 +358,7 @@ function aplicar(){
   limite = 40;
   desenhar();
   desenharPedidos();
+  desenharManual();
   store.set("filtros", JSON.stringify(o));
 }
 
@@ -416,6 +430,55 @@ function desenhar(){
   if (!filtrados.length){ $("lista").innerHTML = `<div class="vazio">Nenhum veículo ${nomeP} com esses filtros.<br><br><button class="btn btn-l" onclick="document.querySelector('[data-p=tudo]').click()">Ver todos os períodos</button></div>`; $("maisBtn").hidden = true; return; }
   $("lista").innerHTML = filtrados.slice(0, limite).map(cartao).join("");
   $("maisBtn").hidden = filtrados.length <= limite;
+}
+
+// ================== BUSCA MANUAL (sites que bloqueiam robôs) ==================
+const slug = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function textoBusca(e){
+  const t = [e.q, e.fMarca && !norm(e.q).includes(e.fMarca) ? e.fMarca : "", e.fModelo && !norm(e.q).includes(e.fModelo) ? e.fModelo : "", e.fVersao].filter(Boolean).join(" ").trim();
+  return t;
+}
+function linksManuais(e){
+  const t = textoBusca(e), moto = (e.tipos||[]).length === 1 && e.tipos[0] === "Moto";
+  const pMin = +e.fPrecoMin || "", pMax = +e.fPrecoMax || "", aMin = +e.fAnoMin || "", aMax = +e.fAnoMax || "";
+  const qs = o => Object.entries(o).filter(([k,v]) => v !== "" && v != null).map(([k,v]) => k + "=" + encodeURIComponent(v)).join("&");
+  const catOlx = moto ? "motos" : "carros-vans-e-utilitarios";
+  const olx = cid => `https://www.olx.com.br/autos-e-pecas/${catOlx}/estado-sp/${cid}?` + qs({q: t, sf: 1, ps: pMin, pe: pMax});
+  const tipoWm = moto ? "motos" : "carros";
+  const wm = `https://www.webmotors.com.br/${tipoWm}/estoque?` + qs({tipoveiculo: tipoWm, localizacao: "-20.9494x-48.4792x100km", o: 8,
+               marca1: e.fMarca ? e.fMarca.toUpperCase() : "", modelo1: e.fModelo ? e.fModelo.toUpperCase() : "", anode: aMin, anoate: aMax, precode: pMin, precoate: pMax});
+  const mlBase = moto ? "https://motos.mercadolivre.com.br/sp/" : "https://carros.mercadolivre.com.br/sp/";
+  const ml = mlBase + (t ? slug(t) : "") + (pMin || pMax ? `_PriceRange_${pMin || 0}-${pMax || 0}` : "") + "_NoIndex_True";
+  const fb = "https://www.facebook.com/marketplace/category/vehicles?" + qs({query: t, minPrice: pMin, maxPrice: pMax, minYear: aMin, maxYear: aMax, sortBy: "creation_time_descend", exact: "false"});
+  const gg = "https://www.google.com/search?" + qs({q: `${t || (moto ? "moto" : "carro")} à venda Bebedouro OR Barretos OR Jaboticabal OR Catanduva OR Olímpia`, tbs: "qdr:d"});
+  return [
+    {c: "s-olx", n: "OLX Bebedouro", u: olx("regiao-de-sao-jose-do-rio-preto/bebedouro")},
+    {c: "s-olx", n: "OLX Barretos", u: olx("regiao-de-sao-jose-do-rio-preto/barretos")},
+    {c: "s-olx", n: "OLX Jaboticabal", u: olx("regiao-de-ribeirao-preto/jaboticabal")},
+    {c: "s-wm", n: "Webmotors", u: wm},
+    {c: "s-ml", n: "Mercado Livre", u: ml},
+    {c: "s-fb", n: "Facebook", u: fb},
+    {c: "s-gg", n: "Google (hoje)", u: gg},
+  ];
+}
+function botoesSites(e){
+  const L = linksManuais(e);
+  return L.map(l => `<a class="${l.c}" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n)}</a>`).join("")
+    + `<button type="button" class="s-todos" data-todos='${esc(JSON.stringify(L.map(l => l.u)))}'>Abrir todos</button>`;
+}
+function ligarTodos(cont){
+  cont.querySelectorAll("[data-todos]").forEach(b => b.onclick = () => {
+    const urls = JSON.parse(b.dataset.todos); let bloqueados = 0;
+    urls.forEach(u => { const w = window.open(u, "_blank", "noopener"); if (!w) bloqueados++; });
+    if (bloqueados) b.textContent = "Celular bloqueou: toque um por um";
+  });
+}
+function desenharManual(){
+  const e = estadoAtual();
+  const t = textoBusca(e);
+  $("manualDica").textContent = t ? `Procurando “${t}” — abre com os mais recentes primeiro.` : "Digite na busca o que procura (ex.: strada 2021) para os sites já abrirem filtrados. Sem nada, abre todos os carros da região, mais recentes primeiro.";
+  $("sitesGlobal").innerHTML = botoesSites(e);
+  ligarTodos($("sitesGlobal"));
 }
 
 // ================== PEDIDOS DE CLIENTES (sincronizados e criptografados) ==================
@@ -526,12 +589,16 @@ function desenharPedidos(){
       <div class="bts">
         ${r.length ? `<button data-a="ver">Ver carros</button>` : ""}
         ${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">WhatsApp cliente</a>` : (p.telefone ? `<span class="dica">${esc(p.telefone)}</span>` : "")}
+        <button data-a="sites">🔎 Buscar nos sites</button>
         <button data-a="feito">${feito ? "Reabrir" : "Atendido"}</button>
         <button data-a="apagar">Apagar</button>
-      </div></div>`;
+      </div>
+      <div class="sites" data-sites hidden>${botoesSites(p.estado || {})}</div></div>`;
   }).join("");
-  $("pedidos").querySelectorAll(".pc button").forEach(bt => bt.onclick = () => {
+  ligarTodos($("pedidos"));
+  $("pedidos").querySelectorAll(".pc button[data-a]").forEach(bt => bt.onclick = () => {
     const id = bt.closest(".pc").dataset.id, p = pedidos.find(x => x.id === id), a = bt.dataset.a;
+    if (a === "sites"){ const box = bt.closest(".pc").querySelector("[data-sites]"); box.hidden = !box.hidden; return; }
     if (a === "ver"){ aplicarEstado(Object.assign({}, p.estado, {fPeriodo:"tudo"})); aplicar(); window.scrollTo({top: $("contagem").offsetTop - 140, behavior:"smooth"}); }
     if (a === "feito") mudar(d => { const x = d.pedidos.find(x => x.id === id); if (x) x.status = x.status === "atendido" ? "aberto" : "atendido"; });
     if (a === "apagar"){ if (bt.dataset.ok){ mudar(d => { d.pedidos = d.pedidos.filter(x => x.id !== id); }); } else { bt.dataset.ok = 1; bt.textContent = "Confirmar?"; } }
