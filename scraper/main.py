@@ -17,6 +17,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(RAIZ, "docs", "data", "anuncios.json")
 CACHE = os.path.join(RAIZ, "docs", "data", "geocache.json")
 HIST = os.path.join(RAIZ, "data", "historico.json")
+BASES = os.path.join(RAIZ, "data", "bases.json")  # fontes/cidades/lojas que já tiveram a 1ª leitura (estoque inicial)
 BRT = timezone(timedelta(hours=-3))
 
 
@@ -133,7 +134,7 @@ def main(demo=False):
 
     loc = Localizador(CACHE, permitir_online=not demo)
     antigo = carregar(HIST, [])
-    primeira_rodada = not antigo
+    bases_conhecidas = set(carregar(BASES, []))
     banco = {a["id"]: a for a in antigo}
     fontes_ok = {s["fonte"] for s in status if s["ok"]}
 
@@ -151,12 +152,17 @@ def main(demo=False):
         a["primeiro_visto"] = anterior["primeiro_visto"] if anterior else agora_iso
         # Na 1ª rodada tudo é "visto agora": isso é estoque antigo, não novidade.
         # Depois dela, só entra como novo o que aparecer de fato numa rodada seguinte.
-        a["estoque_inicial"] = anterior.get("estoque_inicial", False) if anterior else primeira_rodada
+        base = a.get("base") or a.get("fonte")
+        if base not in bases_conhecidas:
+            # 1ª vez que lemos esta loja/cidade: tudo que está lá é estoque que já existia, não novidade
+            a["estoque_inicial"] = True
+        else:
+            a["estoque_inicial"] = anterior.get("estoque_inicial", False) if anterior else False
         if not a.get("publicado_em") and anterior and anterior.get("publicado_em"):
             a["publicado_em"] = anterior["publicado_em"]
         if a.get("publicado_em"):
             a["data_ref"] = a["publicado_em"]
-        elif not a["estoque_inicial"]:
+        elif not a["estoque_inicial"] and not a.get("parcial"):
             a["data_ref"] = a["primeiro_visto"]
         else:
             a["data_ref"] = None  # anúncio antigo, data desconhecida
@@ -192,6 +198,12 @@ def main(demo=False):
         a.pop("tambem_em", None)
 
     finais.sort(key=lambda a: (a.get("data_ref") or ""), reverse=True)
+    for a in novos:
+        if a.get("id") in vistos:
+            bases_conhecidas.add(a.get("base") or a.get("fonte"))
+    os.makedirs(os.path.dirname(BASES), exist_ok=True)
+    with open(BASES, "w", encoding="utf-8") as f:
+        json.dump(sorted(b for b in bases_conhecidas if b), f, ensure_ascii=False)
     # No painel só entra o que foi CONFIRMADO no ar nesta rodada (está no site agora).
     # Anúncio que sumiu do site, ou de site que falhou agora, não aparece: nada de relatório falso.
     confirmados = [dict(a) for a in finais if a.get("ultimo_visto") == agora_iso]
