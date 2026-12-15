@@ -61,9 +61,9 @@ def combina(e: dict, a: dict) -> bool:
     v = norm(e.get("fVersao"))
     if v and v not in norm(f"{a.get('versao')} {a.get('titulo')}"):
         return False
-    if e.get("fCor") and norm(a.get("cor")) != e["fCor"]:
+    if e.get("fCor") and a.get("cor") and not norm(a.get("cor")).startswith(norm(e["fCor"])[:4]):
         return False
-    if e.get("fCambio") and a.get("cambio") != e["fCambio"]:
+    if e.get("fCambio") and a.get("cambio") and norm(a.get("cambio"))[:4] != norm(e["fCambio"])[:4]:
         return False
     if e.get("fVend") and a.get("vendedor") != e["fVend"]:
         return False
@@ -87,8 +87,7 @@ def combina(e: dict, a: dict) -> bool:
         return False
     palavras = norm(e.get("q")).split()
     if palavras:
-        t = norm(" ".join(str(a.get(k) or "") for k in ("titulo", "marca", "modelo", "versao", "cidade", "cor",
-                                                        "loja", "ano", "cambio")))
+        t = norm(" ".join(str(a.get(k) or "") for k in ("titulo", "marca", "modelo", "versao", "combustivel", "cidade", "loja", "ano")))
         if not all(p in t for p in palavras):
             return False
     return True
