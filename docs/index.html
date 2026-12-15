@@ -4,222 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar D'Thales Veículos</title>
-<meta name="claude:search" content="Painel de anúncios de carros, motos e caminhões à venda em lojas e particulares de uma região, ordenados pela distância. Tem busca, filtros de marca, modelo, versão, cor, ano, preço, km, loja e site, pedidos de clientes salvos e botão de contato da loja. Lista em cartões no estilo de um classificado de veículos.">
+<meta name="claude:search" content="App de uma loja de veículos para procurar carros e motos à venda nas lojas da região e guardar pedidos de clientes. Busca em linguagem normal, lista de clientes com nome, celular e carro desejado, aviso quando o carro aparece e botões para procurar em outros sites. Visual de classificado de veículos com abas grandes.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icone-180.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Radar D'Thales">
 <style>
-  :root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#1e3fbf;--accent:#1e3fbf;--laranja:#f97316;--ok:#16a34a;--bad:#dc2626;--chip:#eef2f7;--wa:#128c4a}
+  :root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#1e3fbf;--brand2:#e8edff;--laranja:#f97316;--ok:#16a34a;--bad:#dc2626;--chip:#eef2f7;--wa:#128c4a}
   *{box-sizing:border-box;min-width:0}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
-  header{background:#fff;color:var(--ink);padding:10px 16px 12px;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  header h1{margin:0;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--muted)}
-  header h1 img{height:50px;width:auto;display:block}
-  header .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
-  .bar{display:flex;gap:8px;margin-top:10px}
-  .bar input{flex:1;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:10px 12px;font-size:16px}
-  .btn{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
-  .btn-f{background:var(--accent);color:#fff}.btn-l{background:var(--chip);color:var(--ink)}
-  main{max-width:1100px;margin:0 auto;padding:12px}
-  .status{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-  .pill{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
-  .pill.ok::before{content:"● ";color:var(--ok)}.pill.bad::before{content:"● ";color:var(--bad)}
-  .box{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line)}
-  #filtros{display:none}#filtros.aberto{display:block}
-  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.full{grid-column:1/-1}
-  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;font-weight:600}
-  select,input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
-  .duplo{display:flex;gap:6px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips label,.chk{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:99px;padding:7px 12px;font-size:13px;color:var(--ink);margin:0;font-weight:500}
-  input[type=range]{width:100%}
-  .acoes{display:flex;gap:8px;margin-top:12px}
-  .manual{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
-  .manual h3{margin:0 0 2px;font-size:14px}
-  .sites{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .sites a,.sites button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;color:#fff;min-height:40px}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip;font-size:16px}
+  button,input,textarea{font:inherit}
+  header{background:#fff;padding:10px 14px 0;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .topo img{height:46px;width:auto;display:block}
+  .cfg{border:0;background:var(--chip);border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer}
+  .abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .abas button{border:0;background:none;padding:12px 6px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:4px solid transparent;cursor:pointer}
+  .abas button.on{color:var(--brand);border-bottom-color:var(--brand)}
+  .abas .n{display:inline-block;background:var(--laranja);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+  main{max-width:1100px;margin:0 auto;padding:14px}
+  .tela{display:none}.tela.on{display:block}
+  .caixa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  h2{font-size:19px;margin:0 0 10px}
+  .busca{display:flex;gap:8px}
+  .busca input{flex:1;border:2px solid var(--brand);border-radius:12px;padding:14px;font-size:17px}
+  .btn{border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+  .azul{background:var(--brand);color:#fff}.cinza{background:var(--chip);color:var(--ink)}.verde{background:var(--wa);color:#fff}
+  .exemplos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .exemplos button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-size:14px;cursor:pointer}
+  .entendi{margin-top:10px;font-size:14.5px;background:var(--brand2);color:#1e3a8a;border-radius:10px;padding:9px 12px}
+  .entendi:empty{display:none}
+  .hoje{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+  .hoje button{border:0;background:var(--laranja);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+  .titulo-lista{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 10px;gap:8px}
+  .titulo-lista b{font-size:17px}.titulo-lista span{color:var(--muted);font-size:14px}
+  .sites{display:flex;flex-wrap:wrap;gap:8px}
+  .sites a{flex:1 1 100px;text-align:center;text-decoration:none;border-radius:10px;padding:10px 6px;font-weight:700;color:#fff;font-size:14px}
   .s-olx{background:#6e0ad6}.s-wm{background:#d81b2c}.s-ml{background:#ffe600;color:#222!important}.s-fb{background:#1877f2}.s-gg{background:#4b5563}
-  .s-todos{background:var(--brand)}
-  .lista-ped{display:grid;gap:8px;margin-top:10px}
-  .pc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
-  .pc.ok{background:#f0fdf4;border-color:#bbf7d0}.pc.feito{opacity:.55}
-  .pc .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-  .pc .nome{font-weight:750;font-size:15px}.pc .data{font-size:12px;color:var(--muted)}
-  .pc .desc{font-size:13.5px}
-  .pc .res{font-size:13px;font-weight:650}
-  .pc .bts{display:flex;gap:6px;flex-wrap:wrap}
-  .pc .bts button,.pc .bts a{font-size:12.5px;font-weight:650;border:0;border-radius:8px;padding:8px 10px;background:var(--chip);color:var(--ink);text-decoration:none;cursor:pointer}
-  .pc .bts .wa{background:var(--wa);color:#fff}
-  .dica{font-size:12.5px;color:var(--muted);margin:6px 0}.erro{color:var(--bad);font-weight:650}
-  .aviso-cfg{font-size:12.5px;background:#fff7ed;color:#9a3412;border-radius:8px;padding:7px 9px;margin-top:8px}
-  .novo-ped{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-  dialog{border:0;border-radius:16px;padding:16px;width:min(460px,94vw);max-height:90vh}
-  dialog::backdrop{background:rgba(0,0,0,.45)}
-  dialog h2{margin:0 0 4px;font-size:18px}
-  dialog label{margin-top:10px}
-  .ped{flex:none;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;cursor:pointer}
-  .ped b{font-weight:700}.ped .n{background:var(--laranja);color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800}
-  .ped .x{color:var(--muted);padding:0 2px}
-  .resumo{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:14px;color:var(--muted);gap:8px}
   .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-  .card{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
   .card.minha{border:2px solid #93c5fd}
   .foto{aspect-ratio:16/9;background:#dfe3ea center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:30px;text-decoration:none}
   .foto.sem{aspect-ratio:3/1}
-  .tag{position:absolute;top:8px;font-weight:800;font-size:12px;padding:4px 9px;border-radius:99px}
+  .tag{position:absolute;top:8px;font-weight:800;font-size:12px;padding:5px 9px;border-radius:99px}
   .dist{left:8px;background:rgba(17,24,39,.85);color:#fff}
-  .novo{right:8px;background:var(--laranja);color:#fff;font-size:11px}
+  .novo{right:8px;background:var(--laranja);color:#fff}
   .meu{right:8px;top:auto;bottom:8px;background:#1d4ed8;color:#fff;font-size:11px}
-  .corpo{padding:11px 12px 12px;display:flex;flex-direction:column;gap:5px}
-  .tit{font-weight:650;font-size:15px;line-height:1.25;color:inherit;text-decoration:none}
-  .preco{font-size:19px;font-weight:800}
-  .baixou{font-size:12px;color:var(--ok);font-weight:700}
-  .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
-  .loja{font-size:13.5px;font-weight:650}
-  .rodape{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin-top:3px;flex-wrap:wrap}
+  .corpo{padding:12px;display:flex;flex-direction:column;gap:5px}
+  .tit{font-weight:700;font-size:16px;line-height:1.25;color:inherit;text-decoration:none}
+  .preco{font-size:21px;font-weight:800}
+  .baixou{font-size:13px;color:var(--ok);font-weight:700}
+  .meta{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+  .loja{font-size:14.5px;font-weight:650}
+  .acoes{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+  .acoes a,.acoes button{flex:1 1 auto;text-align:center;text-decoration:none;font-size:14px;font-weight:700;border-radius:10px;padding:11px 8px;border:0;cursor:pointer}
+  .rodape{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin-top:3px}
   .rodape a{color:#1d4ed8;text-decoration:none}
-  .contato{display:flex;gap:6px;margin-top:4px}
-  .contato a{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:700;border-radius:9px;padding:9px 6px}
-  .wa{background:var(--wa);color:#fff}.ver{background:var(--chip);color:var(--ink)}
-  .vazio{text-align:center;color:var(--muted);padding:40px 10px}
-  details summary{font-weight:650;font-size:14px;cursor:pointer}
-  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .links a{background:var(--chip);color:var(--ink);text-decoration:none;font-size:13px;padding:7px 11px;border-radius:9px}
-  .lojas{display:grid;gap:6px;margin-top:10px}
-  .lojas button{display:flex;justify-content:space-between;gap:8px;background:var(--chip);border:0;border-radius:9px;padding:9px 11px;font-size:13.5px;text-align:left;cursor:pointer;color:var(--ink)}
+  .vazio{text-align:center;color:var(--muted);padding:30px 10px;font-size:15px}
   .mais{display:block;margin:16px auto}
-  .periodo{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
-  .periodo button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
-  .periodo button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .quando{font-size:12.5px;font-weight:700;color:var(--laranja)}
-  .quando.velho{color:var(--muted);font-weight:500}
-  .amostra{font-size:13.5px;font-weight:700;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+  label{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+  .campo{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:13px;font-size:17px;background:#fff}
+  textarea.campo{min-height:70px;resize:vertical}
+  .cli{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;margin-bottom:12px}
+  .cli.achou{border:2px solid #86efac;background:#f0fdf4}.cli.feito{opacity:.6}
+  .cli .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cli .nome{font-size:18px;font-weight:800}.cli .data{font-size:13px;color:var(--muted)}
+  .cli .tel{font-size:15px;color:var(--muted)}
+  .cli .quer{font-size:16px}
+  .cli .res{font-size:15px;font-weight:700}
+  .cli .sites a{flex:1 1 110px;padding:11px 6px;font-size:14px}
+  .aviso{font-size:14px;background:#fff7ed;color:#9a3412;border-radius:10px;padding:10px 12px;margin:10px 0}
+  .dica{font-size:13.5px;color:var(--muted);margin:6px 0}
+  .erro{color:var(--bad);font-weight:700}
+  details summary{cursor:pointer;font-weight:700;color:var(--brand);padding:6px 0}
+  .filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .filtros .full{grid-column:1/-1}
+  .filtros select,.filtros input{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:16px;background:#fff}
+  .filtros label{margin:0 0 4px;font-size:13px;color:var(--muted)}
+  dialog{border:0;border-radius:18px;padding:18px;width:min(460px,94vw);max-height:92vh}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog h3{margin:0 0 4px;font-size:19px}
+  .lojas{display:grid;gap:6px;margin-top:10px}
+  .lojas button{display:flex;justify-content:space-between;gap:8px;background:var(--chip);border:0;border-radius:10px;padding:12px;font-size:15px;text-align:left;cursor:pointer;color:var(--ink)}
+  .lojabtn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--brand);text-decoration:underline;cursor:pointer;text-align:left}
+  .filtro-loja{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--brand2);color:#1e3a8a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+  .filtro-loja button{border:0;background:#fff;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+  .status{font-size:12.5px;color:var(--muted);margin-top:16px;text-align:center}
+  .amostra{font-size:14px;font-weight:700;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 </style>
 </head>
 <body>
 <header>
-  <h1><img src="logo.jpg" alt="Grupo D'Thales Veículos" width="167" height="50"><span>Radar de Veículos</span></h1>
-  <div class="sub" id="sub">Bebedouro e região · carregando…</div>
-  <div class="bar">
-    <input id="q" type="search" placeholder="O que o cliente procura? ex.: strada 2021 freedom" autocomplete="off">
-    <button class="btn btn-f" id="abrirFiltros">Filtros</button>
+  <div class="topo">
+    <img src="logo.jpg" alt="Grupo D'Thales Veículos" width="153" height="46">
+    <button class="cfg" id="abrirConfig" title="Configurações" aria-label="Configurações">⚙️</button>
   </div>
+  <nav class="abas">
+    <button id="abaProcurar" class="on">🔍 Procurar carro</button>
+    <button id="abaClientes">👥 Clientes <span class="n" id="nClientes" hidden>0</span></button>
+  </nav>
 </header>
 
 <main>
-  <div class="status" id="status"></div>
-  <div class="amostra" id="amostra" hidden>⚠️ DEMONSTRAÇÃO: estes carros são fictícios, só para mostrar o visual. Os anúncios reais aparecem quando o robô estiver no ar.</div>
+  <div class="amostra" id="amostra" hidden>⚠️ DEMONSTRAÇÃO: carros fictícios, só para mostrar o visual.</div>
 
-  <div class="periodo" id="periodo">
-    <button data-p="hoje" class="on">Hoje</button>
-    <button data-p="24h">24 horas</button>
-    <button data-p="3d">3 dias</button>
-    <button data-p="7d">7 dias</button>
-    <button data-p="tudo">Tudo</button>
-  </div>
-  <input type="hidden" id="fPeriodo" value="hoje">
+  <!-- ================= PROCURAR ================= -->
+  <section class="tela on" id="telaProcurar">
+    <div class="caixa">
+      <h2>Que carro você procura?</h2>
+      <form class="busca" id="formBusca">
+        <input id="q" type="search" placeholder="ex.: strada 2020 até 90 mil" autocomplete="off" enterkeyhint="search">
+        <button class="btn azul" aria-label="Procurar">Procurar</button>
+      </form>
+      <div class="exemplos" id="exemplos">
+        <button type="button">Strada até 90 mil</button>
+        <button type="button">Hilux diesel 2018</button>
+        <button type="button">Onix automático</button>
+        <button type="button">moto CG 160</button>
+      </div>
+      <div class="entendi" id="entendi"></div>
+      <details id="maisFiltros">
+        <summary>Mais filtros (opcional)</summary>
+        <div class="filtros">
+          <div><label for="fLoja">Loja</label><select id="fLoja"></select></div>
+          <div><label for="fRaio">Distância máxima</label><select id="fRaio"><option value="100">Até 100 km</option><option value="50">Até 50 km</option><option value="25">Até 25 km</option><option value="5">Só Bebedouro</option></select></div>
+          <div class="full"><label for="fOrdem">Mostrar primeiro</label><select id="fOrdem"><option value="recente">Os que chegaram por último</option><option value="dist">Os mais perto</option><option value="precoAsc">Os mais baratos</option><option value="anoDesc">Os mais novos (ano)</option><option value="kmAsc">Os menos rodados</option></select></div>
+          <div class="full"><label><input type="checkbox" id="fSemMinha" style="width:auto"> Esconder os carros da D'Thales</label></div>
+        </div>
+      </details>
+    </div>
 
-  <section class="manual">
-    <h3>🔎 Buscar agora nos sites que não aceitam robô</h3>
-    <div class="dica" id="manualDica" style="margin:0">Usa o que estiver na busca e nos filtros. Abre com os anúncios mais recentes primeiro.</div>
-    <div class="sites" id="sitesGlobal"></div>
+    <div class="hoje" id="faixaHoje" hidden><span id="txtHoje"></span><button type="button" id="verHoje">Ver</button></div>
+
+    <div class="caixa" id="boxSites">
+      <h2 style="font-size:16px">Procurar também nestes sites <span class="dica">(abrem com o que você digitou)</span></h2>
+      <div class="sites" id="sitesGlobal"></div>
+    </div>
+
+    <details class="caixa" id="boxLojas">
+      <summary>🏪 Lojas da região (<span id="nLojas">0</span>) — toque numa loja para ver os carros dela</summary>
+      <div class="lojas" id="lojas"></div>
+    </details>
+
+    <div class="filtro-loja" id="filtroLoja" hidden><span id="txtLoja"></span><button type="button" id="tirarLoja">✕ Ver todas</button></div>
+    <div class="titulo-lista"><b id="tituloLista">Todos os carros</b><span id="contagem"></span></div>
+    <div class="lista" id="lista"></div>
+    <button class="btn cinza mais" id="maisBtn" hidden>Mostrar mais carros</button>
+    <div class="status" id="status"></div>
   </section>
 
-  <div class="box" id="boxPedidos">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <label style="margin:0;font-size:14px;color:var(--ink)">📋 Pedidos de clientes</label>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-f" id="novoPedido" style="padding:6px 12px;min-height:36px;font-size:13px">+ Novo pedido</button>
-        <button class="btn btn-l" id="abrirConfig" title="Configurar avisos" style="padding:6px 10px;min-height:36px">⚙️</button>
-      </div>
-    </div>
-    <div class="aviso-cfg" id="avisoCfg" hidden>Avisos no celular desligados. Toque em ⚙️ para configurar (uma vez só).</div>
-    <form class="novo-ped" id="formPedido" hidden>
-      <p class="dica">Primeiro digite na busca e ajuste os filtros com o que o cliente quer (ex.: “strada”, ano de 2020, até 90 mil). Depois preencha:</p>
-      <div class="grid">
-        <div><label for="pNome">Nome do cliente</label><input id="pNome" type="text" autocomplete="off" required></div>
-        <div><label for="pTel">Telefone / WhatsApp</label><input id="pTel" type="tel" inputmode="tel" placeholder="(17) 99999-9999"></div>
-        <div class="full"><label for="pDesc">O que ele procura</label><input id="pDesc" type="text" placeholder="ex.: Strada Freedom 2020+ até 90 mil, branca"></div>
-      </div>
-      <p class="dica" id="pResumo"></p>
-      <div class="acoes"><button type="button" class="btn btn-l" id="cancelaPedido">Cancelar</button><button class="btn btn-f" style="flex:1">Salvar pedido e avisar quando aparecer</button></div>
+  <!-- ================= CLIENTES ================= -->
+  <section class="tela" id="telaClientes">
+    <button class="btn azul" id="novoCliente" style="width:100%;font-size:17px">+ Cadastrar cliente</button>
+    <div class="aviso" id="avisoCfg" hidden>Para salvar os clientes em todos os celulares e receber avisos, toque em ⚙️ (lá em cima) uma vez.</div>
+
+    <form class="caixa" id="formCliente" hidden style="margin-top:12px">
+      <h2>Novo cliente</h2>
+      <label for="cNome">Nome</label><input class="campo" id="cNome" autocomplete="off" required>
+      <label for="cTel">Celular</label><input class="campo" id="cTel" type="tel" inputmode="tel" placeholder="(17) 99999-9999">
+      <label for="cQuer">Que carro ele quer? Escreva do seu jeito</label>
+      <textarea class="campo" id="cQuer" placeholder="ex.: Strada Freedom 2020 até 90 mil, branca" required></textarea>
+      <div class="entendi" id="cEntendi"></div>
+      <label for="cObs">Observação (opcional)</label><input class="campo" id="cObs" placeholder="ex.: tem um Gol 2015 para dar de entrada" autocomplete="off">
+      <div class="acoes" style="margin-top:14px"><button type="button" class="cinza" id="cancelaCliente">Cancelar</button><button class="azul" style="flex:2">Salvar cliente</button></div>
     </form>
-    <div class="lista-ped" id="pedidos"></div>
+
+    <div style="margin:14px 0 8px"><input class="campo" id="qCli" type="search" placeholder="Procurar cliente pelo nome…" autocomplete="off"></div>
+    <div id="clientes"></div>
     <div class="dica" id="syncInfo"></div>
-  </div>
-
-  <dialog id="config">
-    <form method="dialog" id="formConfig">
-      <h2>Avisos no celular</h2>
-      <p class="dica">Os pedidos ficam guardados no GitHub <b>criptografados</b> (ninguém lê nome e telefone dos clientes sem a senha). O robô confere a cada 30 min e manda notificação pelo app grátis <b>ntfy</b>.</p>
-      <label for="cRepo">Repositório (usuário/nome)</label><input id="cRepo" type="text" autocomplete="off">
-      <label for="cToken">Chave do GitHub (token)</label><input id="cToken" type="password" autocomplete="off" placeholder="github_pat_...">
-      <label for="cSenha">Senha dos pedidos</label><input id="cSenha" type="password" autocomplete="off" placeholder="a mesma do segredo PEDIDOS_SENHA">
-      <label>Canal de notificação (ntfy)</label>
-      <div class="duplo"><input id="cNtfy" type="text" readonly><button type="button" class="btn btn-l" id="copiaNtfy">Copiar</button></div>
-      <p class="dica">No celular: instale o app <b>ntfy</b> (App Store / Play Store) → “+” → cole esse nome do canal → Inscrever. Pronto.</p>
-      <p class="dica erro" id="cErro"></p>
-      <div class="acoes"><button value="cancel" class="btn btn-l" formnovalidate>Fechar</button><button type="button" class="btn btn-f" id="salvaConfig" style="flex:1">Salvar e testar</button></div>
-    </form>
-  </dialog>
-
-  <section id="filtros" class="box">
-    <div class="grid">
-      <div class="full"><label>Tipo</label><div class="chips" id="fTipo"></div></div>
-      <div><label>Marca</label><select id="fMarca"></select></div>
-      <div><label>Modelo</label><select id="fModelo"></select></div>
-      <div class="full"><label>Versão (contém)</label><input id="fVersao" type="text" placeholder="ex.: freedom, 1.0 turbo, diesel, 4x4"></div>
-      <div><label>Cor</label><select id="fCor"></select></div>
-      <div><label>Câmbio</label><select id="fCambio"><option value="">Todos</option><option>Manual</option><option>Automático</option></select></div>
-      <div><label>Vendedor</label><select id="fVend"><option value="">Lojas e particulares</option><option>Loja</option><option>Particular</option></select></div>
-      <div><label>Loja</label><select id="fLoja"></select></div>
-      <div class="full"><label>Ano</label><div class="duplo"><input id="fAnoMin" type="number" placeholder="de" inputmode="numeric"><input id="fAnoMax" type="number" placeholder="até" inputmode="numeric"></div></div>
-      <div class="full"><label>Preço (R$)</label><div class="duplo"><input id="fPrecoMin" type="number" placeholder="de" inputmode="numeric" step="1000"><input id="fPrecoMax" type="number" placeholder="até" inputmode="numeric" step="1000"></div></div>
-      <div class="full"><label>KM máximo</label><input id="fKm" type="number" placeholder="ex.: 100000" inputmode="numeric" step="5000"></div>
-      <div class="full"><label>Distância máxima: <span id="raioTxt">100</span> km</label><input id="fRaio" type="range" min="5" max="100" step="5" value="100"></div>
-      <div class="full"><label>Sites</label><div class="chips" id="fFonte"></div></div>
-      <div class="full chips">
-        <label class="chk"><input type="checkbox" id="fNovos"> Só novos desde minha última visita</label>
-        <label class="chk"><input type="checkbox" id="fSemMinha"> Esconder meu estoque</label>
-      </div>
-      <div class="full"><label>Ordenar por</label>
-        <select id="fOrdem">
-          <option value="recente">Mais recentes primeiro</option>
-          <option value="dist">Mais perto primeiro</option>
-          <option value="precoAsc">Menor preço</option>
-          <option value="precoDesc">Maior preço</option>
-          <option value="anoDesc">Ano mais novo</option>
-          <option value="kmAsc">Menos rodado</option>
-        </select></div>
-    </div>
-    <div class="acoes">
-      <button class="btn btn-l" id="limpar">Limpar</button>
-      <button class="btn btn-f" id="fechar" style="flex:1">Ver resultados</button>
-    </div>
   </section>
-
-  <details class="box" id="boxLojas">
-    <summary>Lojas encontradas (<span id="nLojas">0</span>)</summary>
-    <div class="lojas" id="lojas"></div>
-  </details>
-
-  <details class="box">
-    <summary>Buscar também no Facebook e outros sites (abre manualmente)</summary>
-    <div class="links">
-      <a target="_blank" rel="noopener" href="https://www.facebook.com/marketplace/category/vehicles?radius=100&sortBy=creation_time_descend">Facebook Marketplace · veículos</a>
-      <a target="_blank" rel="noopener" href="https://www.icarros.com.br/comprar/usados/bebedouro-sp">iCarros Bebedouro</a>
-      <a target="_blank" rel="noopener" href="https://www.webmotors.com.br/carros/sp-bebedouro">Webmotors Bebedouro</a>
-      <a target="_blank" rel="noopener" href="https://www.olx.com.br/autos-e-pecas/estado-sp/regiao-de-sao-jose-do-rio-preto/bebedouro">OLX Bebedouro</a>
-      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=carro+%C3%A0+venda+Bebedouro+SP&tbs=qdr:d">Google (últimas 24h)</a>
-    </div>
-  </details>
-
-  <div class="resumo"><span id="contagem"></span><button class="btn btn-l" id="recarregar" style="padding:6px 10px;font-size:13px;min-height:32px">↻ Atualizar</button></div>
-  <div class="lista" id="lista"></div>
-  <button class="btn btn-l mais" id="maisBtn" hidden>Mostrar mais</button>
 </main>
+
+<dialog id="config">
+  <form method="dialog">
+    <h3>⚙️ Configurações</h3>
+    <p class="dica">Faça uma vez em cada celular. Os clientes ficam guardados <b>com senha</b> (ninguém lê nome e celular sem ela) e chega aviso no app <b>ntfy</b> quando aparecer o carro.</p>
+    <label for="cfRepo">Projeto</label><input class="campo" id="cfRepo" autocomplete="off">
+    <label for="cfToken">Chave do GitHub</label><input class="campo" id="cfToken" type="password" autocomplete="off" placeholder="github_pat_...">
+    <label for="cfSenha">Senha dos clientes</label><input class="campo" id="cfSenha" type="password" autocomplete="off">
+    <label>Canal de avisos (no app ntfy)</label>
+    <div style="display:flex;gap:6px"><input class="campo" id="cfNtfy" readonly><button type="button" class="btn cinza" id="copiaNtfy">Copiar</button></div>
+    <p class="dica erro" id="cfErro"></p>
+    <div class="acoes" style="margin-top:12px"><button value="cancel" class="cinza" formnovalidate>Fechar</button><button type="button" class="azul" id="salvaConfig" style="flex:2">Salvar</button></div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -233,272 +203,193 @@ const store = {
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 };
 const lerJSON = (k, padrao) => { try { return JSON.parse(store.get(k) || "") ?? padrao; } catch(e){ return padrao; } };
+const hojeLocal = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 
-let dados = {anuncios:[], fontes:[]}, filtrados = [], limite = 40;
-const ultimaVisita = store.get("ultimaVisita");
-const tiposSel = new Set(), fontesSel = new Set();
+let dados = {anuncios: [], fontes: []}, filtrados = [], limite = 30, soHoje = false;
 
-const CAMPOS = ["fPeriodo","q","fMarca","fModelo","fVersao","fCor","fCambio","fVend","fLoja","fAnoMin","fAnoMax","fPrecoMin","fPrecoMax","fKm","fRaio","fOrdem"];
-const CHECKS = ["fNovos","fSemMinha"];
-
-function estadoAtual(){
-  const o = {}; CAMPOS.forEach(c => o[c] = $(c).value); CHECKS.forEach(c => o[c] = $(c).checked);
-  o.tipos = [...tiposSel]; o.fontes = [...fontesSel]; return o;
+// ================== ENTENDER O QUE FOI ESCRITO ==================
+const CORES = {branco:"branco",branca:"branco",prata:"prata",preto:"preto",preta:"preto",cinza:"cinza",vermelho:"vermelho",vermelha:"vermelho",azul:"azul",verde:"verde",amarelo:"amarelo",amarela:"amarelo",marrom:"marrom",bege:"bege",dourado:"dourado",dourada:"dourado",vinho:"vinho",laranja:"laranja",grafite:"grafite",chumbo:"chumbo"};
+const IGNORAR = new Set(["de","do","da","a","o","e","ate","ano","anos","mil","reais","rs","carro","carros","cor","com","para","pra","um","uma","quero","procuro","procura","acima","partir","mais","novo","km","entre","no","na","em","modelo","valor","preco","por","ou"]);
+const numero = s => { s = s.replace(/\./g, "").replace(",", "."); return parseFloat(s); };
+function interpretar(texto){
+  let t = " " + norm(texto).replace(/r\$\s*/g, " ") + " ";
+  const e = {q: "", fAnoMin: "", fAnoMax: "", fPrecoMin: "", fPrecoMax: "", fKm: "", fCor: "", fCambio: "", tipos: []};
+  const valor = (n, mil) => { let v = numero(n); if (mil || v < 1000) v *= 1000; return Math.round(v); };
+  // km: "ate 80 mil km", "80.000 km"
+  t = t.replace(/(?:ate\s+)?([\d.,]+)\s*(mil|k)?\s*km\b/g, (m, n, mil) => { e.fKm = valor(n, mil); return " "; });
+  // faixa de preço: "de 50 a 90 mil", "50 a 90 mil", "entre 50 e 90 mil"
+  t = t.replace(/(?:de|entre)?\s*([\d.,]+)\s*(mil|k)?\s*(?:a|e|ate)\s*([\d.,]+)\s*(mil|k)\b/g, (m, a, ma, b, mb) => {
+    const x = valor(a, ma || mb), y = valor(b, mb); if (x >= 1000 && y > x){ e.fPrecoMin = x; e.fPrecoMax = y; return " "; } return m; });
+  // preço máximo: "ate 90 mil", "ate 90000", "90k", "90 mil"
+  t = t.replace(/(?:ate|max(?:imo)?|no maximo)\s*([\d.,]+)\s*(mil|k)?\b/g, (m, n, mil) => { const v = valor(n, mil); if (v >= 3000){ e.fPrecoMax = v; return " "; } return m; });
+  t = t.replace(/\b([\d.,]+)\s*(mil|k)\b/g, (m, n, mil) => { e.fPrecoMax = e.fPrecoMax || valor(n, mil); return " "; });
+  t = t.replace(/\b(\d{2,3}\.\d{3})\b/g, (m, n) => { e.fPrecoMax = e.fPrecoMax || numero(n); return " "; });
+  // anos: "2018 a 2021", "2018/2019", "2020"
+  t = t.replace(/\b((?:19|20)\d{2})\s*(?:a|ate|-|\/)\s*((?:19|20)\d{2})\b/g, (m, a, b) => { e.fAnoMin = Math.min(a, b); e.fAnoMax = Math.max(a, b); return " "; });
+  t = t.replace(/\b((?:19|20)\d{2})\b/g, (m, a) => { e.fAnoMin = +a; return " "; });
+  // câmbio, tipo, cor
+  if (/\b(automatico|automatica|aut|cvt)\b/.test(t)){ e.fCambio = "Automático"; t = t.replace(/\b(automatico|automatica|aut|cvt)\b/g, " "); }
+  if (/\b(manual|mecanico)\b/.test(t)){ e.fCambio = "Manual"; t = t.replace(/\b(manual|mecanico)\b/g, " "); }
+  if (/\bmotos?\b/.test(t)){ e.tipos = ["Moto"]; t = t.replace(/\bmotos?\b/g, " "); }
+  t = t.replace(/\b[a-z]+\b/g, w => { if (CORES[w]){ e.fCor = CORES[w]; return " "; } return w; });
+  e.q = t.split(/\s+/).filter(w => w && !IGNORAR.has(w)).join(" ");
+  return e;
 }
-function aplicarEstado(o){
-  CAMPOS.forEach(c => { $(c).value = o[c] ?? (c==="fRaio" ? 100 : c==="fOrdem" ? "recente" : c==="fPeriodo" ? "hoje" : ""); if (c==="fMarca") atualizarModelos(); });
-  CHECKS.forEach(c => $(c).checked = !!o[c]);
-  tiposSel.clear(); (o.tipos||[]).forEach(t => tiposSel.add(t));
-  fontesSel.clear(); (o.fontes||[]).forEach(t => fontesSel.add(t));
-  montarChips($("fTipo"), [...new Set(dados.anuncios.map(a=>a.tipo))].sort(), tiposSel);
-  montarChips($("fFonte"), todasFontes(), fontesSel);
-}
-const todasFontes = () => [...new Set(dados.anuncios.flatMap(a => [a.fonte, ...(a.tambem_em||[]).map(t=>t.fonte)]))].sort();
-
-async function carregar(){
-  try {
-    const r = await fetch("data/anuncios.json?t=" + Date.now(), {cache:"no-store"});
-    dados = await r.json();
-  } catch(e) {
-    $("sub").textContent = "Ainda não há anúncios. O robô roda a cada 30 min.";
-    return;
-  }
-  const at = new Date(dados.atualizado_em);
-  $("sub").textContent = `${dados.origem.cidade}-${dados.origem.uf} + ${dados.raio_km} km · atualizado ${at.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`;
-  $("status").innerHTML = (dados.fontes||[]).map(f =>
-    `<span class="pill ${f.ok?"ok":"bad"}" title="${esc(f.msg)}">${esc(f.fonte)}: ${f.ok ? f.qtd + " anúncios" : "falhou"}</span>`).join("")
-    + `<span class="pill">OLX · Webmotors · Facebook: busca manual ↓</span>`;
-  $("amostra").hidden = !(dados.fontes||[]).some(f => f.fonte === "Demonstração");
-  montarOpcoes();
-  montarLojas();
-  aplicar();
-}
-
-function opcoes(sel, valores, rotuloTodos, rotulo = titulo){
-  const atual = sel.value;
-  sel.innerHTML = `<option value="">${rotuloTodos}</option>` + valores.map(v => `<option value="${esc(v)}">${esc(rotulo(v))}</option>`).join("");
-  if (valores.includes(atual)) sel.value = atual;
-}
-const unicos = arr => [...new Set(arr.filter(Boolean).map(norm))].sort();
-
-function montarChips(cont, valores, conjunto){
-  cont.innerHTML = valores.map(v => `<label><input type="checkbox" value="${esc(v)}" ${conjunto.has(v)?"checked":""}> ${esc(v)}</label>`).join("");
-  cont.querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? conjunto.add(i.value) : conjunto.delete(i.value); aplicar(); });
+function resumo(e){
+  const p = [];
+  if (e.q) p.push(`<b>${esc(titulo(e.q))}</b>`);
+  if ((e.tipos||[]).length) p.push(e.tipos[0]);
+  if (e.fAnoMin && e.fAnoMax) p.push(`ano ${e.fAnoMin} a ${e.fAnoMax}`); else if (e.fAnoMin) p.push(`ano ${e.fAnoMin} ou mais novo`);
+  if (e.fPrecoMin && e.fPrecoMax) p.push(`de ${brl(+e.fPrecoMin)} a ${brl(+e.fPrecoMax)}`); else if (e.fPrecoMax) p.push(`até ${brl(+e.fPrecoMax)}`);
+  if (e.fKm) p.push(`até ${(+e.fKm).toLocaleString("pt-BR")} km`);
+  if (e.fCor) p.push(titulo(e.fCor));
+  if (e.fCambio) p.push(e.fCambio);
+  return p.join(" · ");
 }
 
-function montarOpcoes(){
-  const A = dados.anuncios;
-  montarChips($("fTipo"), [...new Set(A.map(a=>a.tipo))].sort(), tiposSel);
-  montarChips($("fFonte"), todasFontes(), fontesSel);
-  opcoes($("fMarca"), unicos(A.map(a=>a.marca)), "Todas");
-  atualizarModelos();
-  opcoes($("fCor"), unicos(A.map(a=>a.cor)), "Todas");
-  opcoes($("fLoja"), [...new Set(A.map(a=>a.loja).filter(Boolean))].sort((x,y)=>x.localeCompare(y)), "Todas", v => v);
-}
-function atualizarModelos(){
-  const m = $("fMarca").value;
-  opcoes($("fModelo"), unicos(dados.anuncios.filter(a => !m || norm(a.marca)===m).map(a=>a.modelo)), "Todos");
-}
-
-function montarLojas(){
-  const cont = {};
-  dados.anuncios.forEach(a => { if (a.loja) { const k = a.loja; cont[k] = cont[k] || {n:0, tel:a.telefone, cidade:a.cidade, dist:a.distancia_km}; cont[k].n++; } });
-  const lista = Object.entries(cont).sort((x,y) => (x[1].dist??999)-(y[1].dist??999) || y[1].n-x[1].n);
-  $("nLojas").textContent = lista.length;
-  $("lojas").innerHTML = lista.map(([nome, i]) =>
-    `<button data-loja="${esc(nome)}"><span><b>${esc(nome)}</b><br><small>${esc(i.cidade||"")}${i.tel ? " · " + esc(i.tel) : ""}</small></span><span>${i.n} veíc.</span></button>`).join("");
-  $("lojas").querySelectorAll("button").forEach(b => b.onclick = () => { aplicarEstado({}); $("fLoja").value = b.dataset.loja; aplicar(); window.scrollTo({top: $("contagem").offsetTop - 140, behavior:"smooth"}); });
-}
-
-function filtrar(o, lista){
-  const q = norm(o.q).split(/\s+/).filter(Boolean);
-  const anoMin = +o.fAnoMin || 0, anoMax = +o.fAnoMax || 9999, pMin = +o.fPrecoMin || 0, pMax = +o.fPrecoMax || Infinity;
-  const km = +o.fKm || Infinity, raio = +o.fRaio || 100, versao = norm(o.fVersao);
-  const tipos = new Set(o.tipos||[]), fontes = new Set(o.fontes||[]);
+// ================== FILTRAR ==================
+function filtrar(e, lista){
+  const q = norm(e.q).split(/\s+/).filter(Boolean);
+  const anoMin = +e.fAnoMin || 0, anoMax = +e.fAnoMax || 9999, pMin = +e.fPrecoMin || 0, pMax = +e.fPrecoMax || Infinity;
+  const km = +e.fKm || Infinity, raio = +e.fRaio || 100, tipos = new Set(e.tipos || []);
   return lista.filter(a => {
     if (tipos.size && !tipos.has(a.tipo)) return false;
-    if (fontes.size && !fontes.has(a.fonte) && !(a.tambem_em||[]).some(t => fontes.has(t.fonte))) return false;
-    if (o.fMarca && norm(a.marca) !== o.fMarca) return false;
-    if (o.fModelo && norm(a.modelo) !== o.fModelo) return false;
-    if (versao && !norm(a.versao + " " + a.titulo).includes(versao)) return false;
-    if (o.fCor && norm(a.cor) !== o.fCor) return false;
-    if (o.fCambio && a.cambio !== o.fCambio) return false;
-    if (o.fVend && a.vendedor !== o.fVend) return false;
-    if (o.fLoja && a.loja !== o.fLoja) return false;
-    if (o.fSemMinha && a.minha_loja) return false;
+    if (e.fMarca && norm(a.marca) !== e.fMarca) return false;
+    if (e.fModelo && norm(a.modelo) !== e.fModelo) return false;
+    if (e.fVersao && !norm(a.versao + " " + a.titulo).includes(norm(e.fVersao))) return false;
+    if (e.fCor && a.cor && !norm(a.cor).startsWith(norm(e.fCor).slice(0, 4))) return false;   // sem cor informada: não exclui
+    if (e.fCambio && a.cambio && norm(a.cambio).slice(0, 4) !== norm(e.fCambio).slice(0, 4)) return false;
+    if (e.fLoja && a.loja !== e.fLoja) return false;
+    if (e.fSemMinha && a.minha_loja) return false;
     if (a.ano ? (a.ano < anoMin || a.ano > anoMax) : (anoMin || anoMax < 9999)) return false;
     if (a.preco != null ? (a.preco < pMin || a.preco > pMax) : (pMin || pMax < Infinity)) return false;
     if (a.km != null && a.km > km) return false;
     if (a.distancia_km != null && a.distancia_km > raio) return false;
-    if (o.fNovos && !ehNovo(a)) return false;
-    if (!dentroPeriodo(a, o.fPeriodo || "hoje")) return false;
     if (q.length){
-      const t = norm([a.titulo,a.marca,a.modelo,a.versao,a.cidade,a.cor,a.loja,a.ano,a.cambio].join(" "));
+      const t = norm([a.titulo, a.marca, a.modelo, a.versao, a.combustivel, a.cidade, a.loja, a.ano].join(" "));
       if (!q.every(p => t.includes(p))) return false;
     }
     return true;
   });
 }
+const chegouHoje = a => !!a.data_ref && new Date(a.data_ref) >= hojeLocal();
 
+// ================== TELA PROCURAR ==================
+function estadoBusca(){
+  const e = interpretar($("q").value);
+  e.fLoja = $("fLoja").value; e.fRaio = $("fRaio").value; e.fSemMinha = $("fSemMinha").checked;
+  return e;
+}
 function aplicar(){
-  const o = estadoAtual();
-  $("raioTxt").textContent = o.fRaio;
-  marcarPeriodo();
-  filtrados = filtrar(o, dados.anuncios);
+  const e = estadoBusca();
+  $("entendi").innerHTML = $("q").value.trim() ? "Entendi: " + (resumo(e) || "todos") : "";
+  filtrados = filtrar(e, dados.anuncios);
+  const nHoje = filtrados.filter(chegouHoje).length;
+  if (soHoje) filtrados = filtrados.filter(chegouHoje);
   const D = a => a.distancia_km ?? 9999;
   const ord = {
-    dist: (a,b) => D(a)-D(b) || (b.data_ref||"").localeCompare(a.data_ref||""),
     recente: (a,b) => (b.data_ref||"").localeCompare(a.data_ref||"") || D(a)-D(b),
+    dist: (a,b) => D(a)-D(b),
     precoAsc: (a,b) => (a.preco??1e12)-(b.preco??1e12),
-    precoDesc: (a,b) => (b.preco??-1)-(a.preco??-1),
     anoDesc: (a,b) => (b.ano??0)-(a.ano??0) || D(a)-D(b),
     kmAsc: (a,b) => (a.km??1e9)-(b.km??1e9),
-  }[o.fOrdem] || ((a,b) => (b.data_ref||"").localeCompare(a.data_ref||""));
+  }[$("fOrdem").value];
   filtrados.sort(ord);
-  limite = 40;
-  desenhar();
-  desenharPedidos();
-  desenharManual();
-  store.set("filtros", JSON.stringify(o));
+  $("faixaHoje").hidden = !nHoje && !soHoje;
+  $("txtHoje").textContent = soHoje ? `Mostrando só os ${nHoje} que chegaram hoje` : `🆕 ${nHoje} ${nHoje === 1 ? "carro chegou" : "carros chegaram"} hoje`;
+  $("verHoje").textContent = soHoje ? "Ver todos" : "Ver";
+  $("tituloLista").textContent = soHoje ? "Chegaram hoje" : ($("q").value.trim() ? "Carros encontrados" : "Todos os carros");
+  $("filtroLoja").hidden = !e.fLoja; $("txtLoja").textContent = e.fLoja ? "🏪 Mostrando só: " + e.fLoja : "";
+  $("contagem").textContent = `${filtrados.length} ${filtrados.length === 1 ? "carro" : "carros"}`;
+  $("sitesGlobal").innerHTML = botoesSites(e);
+  limite = 30; desenhar();
+  store.set("busca", JSON.stringify({q: $("q").value, fLoja: e.fLoja, fRaio: e.fRaio, fOrdem: $("fOrdem").value, fSemMinha: e.fSemMinha}));
 }
-
-const hojeLocal = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
-function dentroPeriodo(a, p){
-  if (p === "tudo") return true;
-  if (!a.data_ref) return false;
-  const t = new Date(a.data_ref);
-  if (p === "hoje") return t >= hojeLocal();
-  const horas = {"24h":24, "3d":72, "7d":168}[p] || 24;
-  return Date.now() - t < horas * 3600e3;
+function whats(tel, msg){
+  const d = (tel||"").replace(/\D/g,""); if (d.length < 10) return "";
+  return `https://wa.me/55${d}?text=${encodeURIComponent(msg)}`;
 }
-function ehNovo(a){
-  if (!a.data_ref) return false;
-  if (ultimaVisita) return a.data_ref > ultimaVisita;
-  return new Date(a.data_ref) >= hojeLocal();
-}
-function quando(a){
-  if (!a.data_ref) return `<span class="quando velho">Estoque antigo</span>`;
-  const t = new Date(a.data_ref), min = Math.round((Date.now() - t) / 60000);
-  const hora = t.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-  let txt;
-  if (t >= hojeLocal()) txt = min < 60 ? `Entrou há ${Math.max(1,min)} min` : `Entrou hoje às ${hora}`;
-  else { const dias = Math.ceil((hojeLocal() - t) / 864e5); txt = dias === 1 ? `Ontem às ${hora}` : `Há ${dias} dias`; }
-  return `<span class="quando${t >= hojeLocal() ? "" : " velho"}">🕒 ${txt}</span>`;
-}
-
-function whats(tel, a){
-  const d = (tel||"").replace(/\D/g,"");
-  if (d.length < 10) return "";
-  const msg = encodeURIComponent(`Olá! Vi o ${a.titulo}${a.ano ? " " + a.ano : ""} por ${brl(a.preco)}. Ainda está disponível?`);
-  return `https://wa.me/55${d}?text=${msg}`;
-}
-
 function cartao(a){
   const icone = a.tipo==="Moto"?"🏍️":a.tipo==="Caminhão"?"🚚":"🚗";
-  const dist = a.distancia_km==null ? "? km" : a.distancia_km < 1 ? "Em " + a.cidade : Math.round(a.distancia_km) + " km";
-  const wa = whats(a.telefone, a);
+  const dist = a.distancia_km==null ? "" : a.distancia_km < 3 ? "📍 " + a.cidade : Math.round(a.distancia_km) + " km";
+  const wa = whats(a.telefone, `Olá! Vi o ${a.titulo}${a.ano ? " " + a.ano : ""} por ${brl(a.preco)}. Ainda está disponível?`);
   const tambem = (a.tambem_em||[]).map(t => `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.fonte)}</a>`).join(" · ");
+  const hoje = chegouHoje(a);
   return `<div class="card${a.minha_loja ? " minha" : ""}">
     <a class="foto${a.foto ? "" : " sem"}" href="${esc(a.url)}" target="_blank" rel="noopener" ${a.foto ? `style="background-image:url('${esc(a.foto)}')"` : ""}>${a.foto ? "" : icone}
-      <span class="tag dist">${esc(dist)}</span>
-      ${ehNovo(a) ? `<span class="tag novo">NOVO</span>` : ""}
-      ${a.minha_loja ? `<span class="tag meu">SEU ESTOQUE</span>` : ""}
+      ${dist ? `<span class="tag dist">${esc(dist)}</span>` : ""}
+      ${hoje ? `<span class="tag novo">CHEGOU HOJE ${new Date(a.data_ref).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>` : ""}
+      ${a.minha_loja ? `<span class="tag meu">D'THALES</span>` : ""}
     </a>
     <div class="corpo">
       <a class="tit" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titulo)}</a>
-      ${quando(a)}
       <div class="preco">${brl(a.preco)}</div>
       ${a.preco_anterior ? `<div class="baixou">↓ baixou de ${brl(a.preco_anterior)}</div>` : ""}
-      <div class="meta">
-        ${a.ano ? `<span>${a.ano}</span>` : ""}${a.km!=null ? `<span>${a.km.toLocaleString("pt-BR")} km</span>` : ""}
-        ${a.cor ? `<span>${esc(titulo(a.cor))}</span>` : ""}${a.cambio ? `<span>${esc(a.cambio)}</span>` : ""}
+      <div class="meta">${a.ano ? `<span>${a.ano}</span>` : ""}${a.km!=null ? `<span>${a.km.toLocaleString("pt-BR")} km</span>` : ""}${a.cor ? `<span>${esc(titulo(a.cor))}</span>` : ""}${a.cambio ? `<span>${esc(a.cambio)}</span>` : ""}</div>
+      <div class="loja">${a.loja ? `🏪 <button class="lojabtn" data-loja="${esc(a.loja)}">${esc(a.loja)}</button>` : "👤 Particular"} <span style="font-weight:400;color:var(--muted)">· ${esc(a.cidade || "")}</span></div>
+      <div class="acoes">
+        ${wa ? `<a class="verde" href="${wa}" target="_blank" rel="noopener">WhatsApp da loja</a>` : ""}
+        <a class="cinza" href="${esc(a.url)}" target="_blank" rel="noopener">Ver anúncio</a>
       </div>
-      <div class="loja">${a.loja ? "🏪 " + esc(a.loja) : "👤 Particular"} <span style="font-weight:400;color:var(--muted)">· ${esc(a.cidade || "?")}</span></div>
-      <div class="contato">
-        ${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-        <a class="ver" href="${esc(a.url)}" target="_blank" rel="noopener">Ver anúncio</a>
-      </div>
-      <div class="rodape"><span>✔ no ar em ${esc(a.fonte)} às ${new Date(a.ultimo_visto).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>${tambem ? `<span>também em: ${tambem}</span>` : ""}</div>
+      <div class="rodape">Conferido no ar às ${new Date(a.ultimo_visto).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} · ${esc(a.fonte)}${tambem ? ` · também em ${tambem}` : ""}</div>
     </div>
   </div>`;
 }
-
 function desenhar(){
-  const novos = filtrados.filter(ehNovo).length;
-  const nomeP = {hoje:"de hoje", "24h":"das últimas 24h", "3d":"dos últimos 3 dias", "7d":"dos últimos 7 dias", tudo:"no total"}[$("fPeriodo").value];
-  $("contagem").textContent = `${filtrados.length} veículos ${nomeP}` + (novos && $("fPeriodo").value !== "hoje" ? ` · ${novos} novos` : "");
-  if (!filtrados.length){ $("lista").innerHTML = `<div class="vazio">Nenhum veículo ${nomeP} com esses filtros.<br><br><button class="btn btn-l" onclick="document.querySelector('[data-p=tudo]').click()">Ver todos os períodos</button></div>`; $("maisBtn").hidden = true; return; }
+  if (!filtrados.length){
+    $("lista").innerHTML = `<div class="vazio">Nenhum carro assim nas lojas da região agora.<br>Use os botões dos sites acima, ou cadastre o cliente na aba <b>Clientes</b> para ser avisado quando aparecer.</div>`;
+    $("maisBtn").hidden = true; return;
+  }
   $("lista").innerHTML = filtrados.slice(0, limite).map(cartao).join("");
+  $("lista").querySelectorAll(".lojabtn").forEach(b => b.onclick = () => verLoja(b.dataset.loja));
   $("maisBtn").hidden = filtrados.length <= limite;
 }
-
-// ================== BUSCA MANUAL (sites que bloqueiam robôs) ==================
-const slug = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-function textoBusca(e){
-  const t = [e.q, e.fMarca && !norm(e.q).includes(e.fMarca) ? e.fMarca : "", e.fModelo && !norm(e.q).includes(e.fModelo) ? e.fModelo : "", e.fVersao].filter(Boolean).join(" ").trim();
-  return t;
+function verLoja(nome){
+  $("fLoja").value = nome; $("q").value = ""; soHoje = false; aplicar();
+  $("boxLojas").open = false;
+  window.scrollTo({top: $("filtroLoja").getBoundingClientRect().top + scrollY - 130, behavior: "smooth"});
 }
-function linksManuais(e){
-  const t = textoBusca(e), moto = (e.tipos||[]).length === 1 && e.tipos[0] === "Moto";
+function montarLojas(){
+  const cont = {};
+  dados.anuncios.forEach(a => { if (a.loja){ const c = cont[a.loja] = cont[a.loja] || {n: 0, cidade: a.cidade, dist: a.distancia_km ?? 999, tel: a.telefone}; c.n++; } });
+  const L = Object.entries(cont).sort((x,y) => x[1].dist - y[1].dist || y[1].n - x[1].n);
+  $("nLojas").textContent = L.length;
+  $("lojas").innerHTML = L.map(([nome, i]) => `<button data-loja="${esc(nome)}"><span><b>${esc(nome)}</b><br><small>${esc(i.cidade || "")}${i.dist < 999 && i.dist >= 3 ? " · " + Math.round(i.dist) + " km" : ""}${i.tel ? " · " + esc(i.tel) : ""}</small></span><span>${i.n} ${i.n === 1 ? "carro" : "carros"} ›</span></button>`).join("");
+  $("lojas").querySelectorAll("button").forEach(b => b.onclick = () => verLoja(b.dataset.loja));
+}
+
+// ================== SITES QUE NÃO ACEITAM ROBÔ (links prontos) ==================
+const slug = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function botoesSites(e){
+  const t = (e.q || "").trim(), moto = (e.tipos||[]).includes("Moto");
   const pMin = +e.fPrecoMin || "", pMax = +e.fPrecoMax || "", aMin = +e.fAnoMin || "", aMax = +e.fAnoMax || "";
   const qs = o => Object.entries(o).filter(([k,v]) => v !== "" && v != null).map(([k,v]) => k + "=" + encodeURIComponent(v)).join("&");
-  const catOlx = moto ? "motos" : "carros-vans-e-utilitarios";
-  const olx = cid => `https://www.olx.com.br/autos-e-pecas/${catOlx}/estado-sp/${cid}?` + qs({q: t, sf: 1, ps: pMin, pe: pMax});
+  const cat = moto ? "motos" : "carros-vans-e-utilitarios";
+  const olx = cid => `https://www.olx.com.br/autos-e-pecas/${cat}/estado-sp/${cid}?` + qs({q: t, sf: 1, ps: pMin, pe: pMax});
   const tipoWm = moto ? "motos" : "carros";
-  const wm = `https://www.webmotors.com.br/${tipoWm}/estoque?` + qs({tipoveiculo: tipoWm, localizacao: "-20.9494x-48.4792x100km", o: 8,
-               marca1: e.fMarca ? e.fMarca.toUpperCase() : "", modelo1: e.fModelo ? e.fModelo.toUpperCase() : "", anode: aMin, anoate: aMax, precode: pMin, precoate: pMax});
-  const mlBase = moto ? "https://motos.mercadolivre.com.br/sp/" : "https://carros.mercadolivre.com.br/sp/";
-  const ml = mlBase + (t ? slug(t) : "") + (pMin || pMax ? `_PriceRange_${pMin || 0}-${pMax || 0}` : "") + "_NoIndex_True";
-  const fb = "https://www.facebook.com/marketplace/category/vehicles?" + qs({query: t, minPrice: pMin, maxPrice: pMax, minYear: aMin, maxYear: aMax, sortBy: "creation_time_descend", exact: "false"});
-  const gg = "https://www.google.com/search?" + qs({q: `${t || (moto ? "moto" : "carro")} à venda Bebedouro OR Barretos OR Jaboticabal OR Catanduva OR Olímpia`, tbs: "qdr:d"});
-  return [
-    {c: "s-olx", n: "OLX Bebedouro", u: olx("regiao-de-sao-jose-do-rio-preto/bebedouro")},
-    {c: "s-olx", n: "OLX Barretos", u: olx("regiao-de-sao-jose-do-rio-preto/barretos")},
-    {c: "s-olx", n: "OLX Jaboticabal", u: olx("regiao-de-ribeirao-preto/jaboticabal")},
-    {c: "s-wm", n: "Webmotors", u: wm},
-    {c: "s-ml", n: "Mercado Livre", u: ml},
-    {c: "s-fb", n: "Facebook", u: fb},
-    {c: "s-gg", n: "Google (hoje)", u: gg},
+  const L = [
+    ["s-olx", "OLX Bebedouro", olx("regiao-de-sao-jose-do-rio-preto/bebedouro")],
+    ["s-olx", "OLX Barretos", olx("regiao-de-sao-jose-do-rio-preto/barretos")],
+    ["s-olx", "OLX Jaboticabal", olx("regiao-de-ribeirao-preto/jaboticabal")],
+    ["s-wm", "Webmotors", `https://www.webmotors.com.br/${tipoWm}/estoque?` + qs({tipoveiculo: tipoWm, localizacao: "-20.9494x-48.4792x100km", o: 8, anode: aMin, anoate: aMax, precode: pMin, precoate: pMax})],
+    ["s-ml", "Mercado Livre", (moto ? "https://motos.mercadolivre.com.br/sp/" : "https://carros.mercadolivre.com.br/sp/") + (t ? slug(t) : "") + (pMin || pMax ? `_PriceRange_${pMin || 0}-${pMax || 0}` : "") + "_NoIndex_True"],
+    ["s-fb", "Facebook", "https://www.facebook.com/marketplace/category/vehicles?" + qs({query: t, minPrice: pMin, maxPrice: pMax, minYear: aMin, maxYear: aMax, sortBy: "creation_time_descend", exact: "false"})],
+    ["s-gg", "Google", "https://www.google.com/search?" + qs({q: `${t || (moto ? "moto" : "carro")} à venda Bebedouro OR Barretos OR Jaboticabal OR Catanduva`, tbs: "qdr:w"})],
   ];
-}
-function botoesSites(e){
-  const L = linksManuais(e);
-  return L.map(l => `<a class="${l.c}" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n)}</a>`).join("")
-    + `<button type="button" class="s-todos" data-todos='${esc(JSON.stringify(L.map(l => l.u)))}'>Abrir todos</button>`;
-}
-function ligarTodos(cont){
-  cont.querySelectorAll("[data-todos]").forEach(b => b.onclick = () => {
-    const urls = JSON.parse(b.dataset.todos); let bloqueados = 0;
-    urls.forEach(u => { const w = window.open(u, "_blank", "noopener"); if (!w) bloqueados++; });
-    if (bloqueados) b.textContent = "Celular bloqueou: toque um por um";
-  });
-}
-function desenharManual(){
-  const e = estadoAtual();
-  const t = textoBusca(e);
-  $("manualDica").textContent = t ? `Procurando “${t}” — abre com os mais recentes primeiro.` : "Digite na busca o que procura (ex.: strada 2021) para os sites já abrirem filtrados. Sem nada, abre todos os carros da região, mais recentes primeiro.";
-  $("sitesGlobal").innerHTML = botoesSites(e);
-  ligarTodos($("sitesGlobal"));
+  return L.map(([c, n, u]) => `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
 }
 
-// ================== PEDIDOS DE CLIENTES (sincronizados e criptografados) ==================
+// ================== CLIENTES (guardados com senha no GitHub) ==================
 let cfg = lerJSON("cfgAvisos", {});
 let pedidosDados = lerJSON("pedidosCache", {pedidos: [], config: {}});
 let pedidos = pedidosDados.pedidos || [];
-const legado = lerJSON("pedidos", []);  // pedidos da versão anterior (só no aparelho)
-if (legado.length && !pedidos.length){ pedidos = legado.map(p => ({id: novoId(), nome: p.nome, telefone:"", descricao: p.nome, estado: p.estado, criado_em: new Date().toISOString(), status:"aberto"})); }
-
 function novoId(){ return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
-function repoPadrao(){
-  const h = location.hostname; if (!h.endsWith(".github.io")) return "";
-  return h.split(".")[0] + "/" + (location.pathname.split("/").filter(Boolean)[0] || "");
-}
+function repoPadrao(){ const h = location.hostname; if (!h.endsWith(".github.io")) return ""; return h.split(".")[0] + "/" + (location.pathname.split("/").filter(Boolean)[0] || ""); }
 const configurado = () => !!(cfg.repo && cfg.token && cfg.senha);
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const deb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
 const utf8de64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
-
 async function chave(senha, sal){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2", salt: sal, iterations: 200000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
@@ -512,155 +403,154 @@ async function decifrar(pac, senha){
   const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv: deb64(pac.iv)}, await chave(senha, deb64(pac.salt)), deb64(pac.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-
 const API = () => `https://api.github.com/repos/${cfg.repo}/contents/docs/data/pedidos.enc`;
 async function lerRemoto(){
   const r = await fetch(API() + "?t=" + Date.now(), {headers: {Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json"}, cache: "no-store"});
   if (r.status === 404) return {sha: null, dados: {pedidos: [], config: {}}};
-  if (!r.ok) throw new Error(r.status === 401 ? "Chave do GitHub inválida" : "GitHub respondeu " + r.status);
+  if (!r.ok) throw new Error(r.status === 401 ? "Chave do GitHub errada ou vencida" : "GitHub respondeu " + r.status);
   const j = await r.json();
-  let dados;
-  try { dados = await decifrar(JSON.parse(utf8de64(j.content)), cfg.senha); }
-  catch(e){ throw new Error("Senha dos pedidos não confere com a já usada"); }
-  return {sha: j.sha, dados};
+  try { return {sha: j.sha, dados: await decifrar(JSON.parse(utf8de64(j.content)), cfg.senha)}; }
+  catch(e){ throw new Error("A senha não confere com a já usada"); }
 }
-async function gravarRemoto(dados, sha){
-  const corpo = {message: "Atualiza pedidos", content: b64utf8(JSON.stringify(await cifrar(dados, cfg.senha)))};
+async function gravarRemoto(d, sha){
+  const corpo = {message: "Atualiza clientes", content: b64utf8(JSON.stringify(await cifrar(d, cfg.senha)))};
   if (sha) corpo.sha = sha;
   const r = await fetch(API(), {method: "PUT", headers: {Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json"}, body: JSON.stringify(corpo)});
-  if (!r.ok) throw new Error("Não consegui salvar no GitHub (" + r.status + ")");
+  if (!r.ok) throw new Error("Não consegui salvar (" + r.status + ")");
 }
-
-// aplica uma mudança sempre sobre a versão mais nova (vários aparelhos podem usar ao mesmo tempo)
 async function mudar(fn){
-  if (!configurado()){ fn(pedidosDados); salvarCache(); desenharPedidos(); return; }
+  if (!configurado()){ fn(pedidosDados); salvarCache(); desenharClientes(); info("Salvo só neste celular. Toque em ⚙️ para salvar em todos e receber avisos."); return; }
   info("Salvando…");
   try {
-    for (let tentativa = 0; tentativa < 3; tentativa++){
+    for (let i = 0; i < 3; i++){
       const {sha, dados: rem} = await lerRemoto();
       rem.pedidos = rem.pedidos || []; rem.config = Object.assign({}, rem.config, {ntfy: cfg.ntfy});
       fn(rem);
-      try { await gravarRemoto(rem, sha); pedidosDados = rem; break; }
-      catch(e){ if (tentativa === 2) throw e; }
+      try { await gravarRemoto(rem, sha); pedidosDados = rem; break; } catch(e){ if (i === 2) throw e; }
     }
-    salvarCache(); info("✔ Salvo. O robô confere a cada 30 min.");
-  } catch(e){ fn(pedidosDados); salvarCache(); info("⚠️ " + e.message + " — salvo só neste aparelho."); }
-  desenharPedidos();
+    salvarCache(); info("✔ Salvo. Quando aparecer o carro, chega aviso no celular.");
+  } catch(e){ fn(pedidosDados); salvarCache(); info("⚠️ " + e.message + " — salvo só neste celular."); }
+  desenharClientes();
 }
 function salvarCache(){ pedidos = pedidosDados.pedidos = pedidosDados.pedidos || pedidos; store.set("pedidosCache", JSON.stringify(pedidosDados)); }
 function info(t){ $("syncInfo").textContent = t; }
 async function sincronizar(){
-  $("avisoCfg").hidden = configurado();
   if (!configurado()) return;
-  try { const {dados: rem} = await lerRemoto(); pedidosDados = rem; salvarCache(); desenharPedidos(); info(""); }
+  try { const {dados: rem} = await lerRemoto(); pedidosDados = rem; salvarCache(); desenharClientes(); }
   catch(e){ info("⚠️ " + e.message); }
 }
 
-function resumoEstado(e){
-  const p = [];
-  if (e.q) p.push(`“${e.q}”`);
-  if (e.fMarca) p.push(titulo(e.fMarca)); if (e.fModelo) p.push(titulo(e.fModelo)); if (e.fVersao) p.push(e.fVersao);
-  if (e.fAnoMin || e.fAnoMax) p.push(`ano ${e.fAnoMin || "…"}–${e.fAnoMax || "…"}`);
-  if (e.fPrecoMin || e.fPrecoMax) p.push(`R$ ${e.fPrecoMin ? (+e.fPrecoMin).toLocaleString("pt-BR") : "…"} a ${e.fPrecoMax ? (+e.fPrecoMax).toLocaleString("pt-BR") : "…"}`);
-  if (e.fCor) p.push(titulo(e.fCor)); if (e.fCambio) p.push(e.fCambio); if (e.fKm) p.push(`até ${(+e.fKm).toLocaleString("pt-BR")} km`);
-  if ((e.tipos||[]).length) p.push(e.tipos.join("/"));
-  if (+e.fRaio && +e.fRaio < 100) p.push(`até ${e.fRaio} km de distância`);
-  return p.join(" · ");
-}
-function whatsCliente(p){
-  const d = (p.telefone||"").replace(/\D/g,""); if (d.length < 10) return "";
-  return `https://wa.me/55${d}?text=${encodeURIComponent(`Olá ${p.nome}! Aqui é da D'Thales Veículos. Encontramos um carro do jeito que você procura (${p.descricao || ""}). Posso te passar os detalhes?`)}`;
-}
-
-function desenharPedidos(){
+function desenharClientes(){
   $("avisoCfg").hidden = configurado();
-  if (!pedidos.length){ $("pedidos").innerHTML = `<p class="dica">Nenhum pedido. Quando um cliente pedir um carro que você não tem, toque em “+ Novo pedido”.</p>`; return; }
-  const ord = [...pedidos].sort((a,b) => (a.status==="atendido") - (b.status==="atendido") || b.criado_em.localeCompare(a.criado_em));
-  $("pedidos").innerHTML = ord.map(p => {
-    const r = filtrar(Object.assign({}, p.estado, {fPeriodo:"tudo"}), dados.anuncios);
-    const novos = r.filter(a => a.data_ref && a.data_ref > p.criado_em).length;
-    const wa = whatsCliente(p);
+  const abertos = pedidos.filter(p => p.status !== "atendido");
+  const comCarro = abertos.filter(p => filtrar(p.estado || {}, dados.anuncios).length).length;
+  $("nClientes").hidden = !comCarro; $("nClientes").textContent = comCarro;
+  const busca = norm($("qCli").value);
+  const lista = pedidos.filter(p => !busca || norm(p.nome + " " + p.telefone + " " + p.descricao).includes(busca))
+    .sort((a,b) => (a.status==="atendido") - (b.status==="atendido") || b.criado_em.localeCompare(a.criado_em));
+  if (!lista.length){ $("clientes").innerHTML = `<div class="vazio">${pedidos.length ? "Nenhum cliente com esse nome." : "Nenhum cliente cadastrado ainda.<br>Quando alguém pedir um carro que você não tem, toque em <b>+ Cadastrar cliente</b>."}</div>`; return; }
+  $("clientes").innerHTML = lista.map(p => {
+    const achados = filtrar(p.estado || {}, dados.anuncios);
+    const novos = achados.filter(a => a.data_ref && a.data_ref > p.criado_em).length;
     const feito = p.status === "atendido";
-    return `<div class="pc${r.length && !feito ? " ok" : ""}${feito ? " feito" : ""}" data-id="${esc(p.id)}">
+    const wa = whats(p.telefone, `Olá ${p.nome}! Aqui é da D'Thales Veículos. Encontramos um carro do jeito que você procura (${p.descricao}). Posso te mandar os detalhes?`);
+    return `<div class="cli${achados.length && !feito ? " achou" : ""}${feito ? " feito" : ""}" data-id="${esc(p.id)}">
       <div class="l1"><span class="nome">${esc(p.nome)}</span><span class="data">${new Date(p.criado_em).toLocaleDateString("pt-BR")}${feito ? " · atendido" : ""}</span></div>
-      ${p.descricao ? `<div class="desc">${esc(p.descricao)}</div>` : ""}
-      <div class="dica" style="margin:0">${esc(resumoEstado(p.estado||{}))}</div>
-      <div class="res">${r.length ? `✅ ${r.length} carro${r.length>1?"s":""} no ar agora` : "⏳ Nada no ar ainda — aviso quando aparecer"}${novos ? ` · <span style="color:var(--laranja)">${novos} desde o pedido</span>` : ""}</div>
-      <div class="bts">
-        ${r.length ? `<button data-a="ver">Ver carros</button>` : ""}
-        ${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">WhatsApp cliente</a>` : (p.telefone ? `<span class="dica">${esc(p.telefone)}</span>` : "")}
-        <button data-a="sites">🔎 Buscar nos sites</button>
-        <button data-a="feito">${feito ? "Reabrir" : "Atendido"}</button>
-        <button data-a="apagar">Apagar</button>
+      ${p.telefone ? `<div class="tel">📱 ${esc(p.telefone)}</div>` : ""}
+      <div class="quer">🚗 ${esc(p.descricao)}</div>
+      ${p.obs ? `<div class="dica" style="margin:0">📝 ${esc(p.obs)}</div>` : ""}
+      <div class="res">${feito ? "✔ Atendido" : achados.length ? `✅ ${achados.length} ${achados.length > 1 ? "carros encontrados" : "carro encontrado"}${novos ? ` (${novos} novo${novos>1?"s":""})` : ""}` : "⏳ Procurando… você recebe aviso quando aparecer"}</div>
+      <div class="acoes">
+        ${achados.length && !feito ? `<button class="azul" data-a="ver">Ver carros</button>` : ""}
+        ${wa ? `<a class="verde" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+        <button class="cinza" data-a="sites">Outros sites</button>
       </div>
-      <div class="sites" data-sites hidden>${botoesSites(p.estado || {})}</div></div>`;
+      <div class="sites" data-sites hidden>${botoesSites(p.estado || {})}</div>
+      <div class="acoes">
+        <button class="cinza" data-a="feito">${feito ? "Reabrir" : "✔ Marcar atendido"}</button>
+        <button class="cinza" data-a="apagar">Apagar</button>
+      </div>
+    </div>`;
   }).join("");
-  ligarTodos($("pedidos"));
-  $("pedidos").querySelectorAll(".pc button[data-a]").forEach(bt => bt.onclick = () => {
-    const id = bt.closest(".pc").dataset.id, p = pedidos.find(x => x.id === id), a = bt.dataset.a;
-    if (a === "sites"){ const box = bt.closest(".pc").querySelector("[data-sites]"); box.hidden = !box.hidden; return; }
-    if (a === "ver"){ aplicarEstado(Object.assign({}, p.estado, {fPeriodo:"tudo"})); aplicar(); window.scrollTo({top: $("contagem").offsetTop - 140, behavior:"smooth"}); }
+  $("clientes").querySelectorAll("button[data-a]").forEach(bt => bt.onclick = () => {
+    const id = bt.closest(".cli").dataset.id, p = pedidos.find(x => x.id === id), a = bt.dataset.a;
+    if (a === "sites"){ const s = bt.closest(".cli").querySelector("[data-sites]"); s.hidden = !s.hidden; }
+    if (a === "ver"){ $("q").value = p.descricao; soHoje = false; mostrar("Procurar"); aplicar(); window.scrollTo({top: $("tituloLista").getBoundingClientRect().top + scrollY - 130, behavior: "smooth"}); }
     if (a === "feito") mudar(d => { const x = d.pedidos.find(x => x.id === id); if (x) x.status = x.status === "atendido" ? "aberto" : "atendido"; });
-    if (a === "apagar"){ if (bt.dataset.ok){ mudar(d => { d.pedidos = d.pedidos.filter(x => x.id !== id); }); } else { bt.dataset.ok = 1; bt.textContent = "Confirmar?"; } }
+    if (a === "apagar"){ if (bt.dataset.ok) mudar(d => { d.pedidos = d.pedidos.filter(x => x.id !== id); }); else { bt.dataset.ok = 1; bt.textContent = "Toque de novo para apagar"; } }
   });
 }
 
-$("novoPedido").onclick = () => {
-  const f = $("formPedido"); f.hidden = !f.hidden;
-  $("pResumo").textContent = "Critério: " + (resumoEstado(estadoAtual()) || "nenhum filtro — use a busca e os filtros antes");
-  if (!$("pDesc").value) $("pDesc").value = $("q").value;
-  if (!f.hidden) $("pNome").focus();
-};
-$("cancelaPedido").onclick = () => { $("formPedido").hidden = true; };
-$("formPedido").onsubmit = ev => {
+// ================== EVENTOS ==================
+function mostrar(qual){
+  ["Procurar","Clientes"].forEach(n => { $("tela" + n).classList.toggle("on", n === qual); $("aba" + n).classList.toggle("on", n === qual); });
+  window.scrollTo({top: 0});
+}
+$("abaProcurar").onclick = () => mostrar("Procurar");
+$("abaClientes").onclick = () => { mostrar("Clientes"); desenharClientes(); };
+$("formBusca").onsubmit = ev => { ev.preventDefault(); soHoje = false; aplicar(); document.activeElement.blur(); };
+let tempo; $("q").oninput = () => { clearTimeout(tempo); tempo = setTimeout(aplicar, 250); };
+$("exemplos").querySelectorAll("button").forEach(b => b.onclick = () => { $("q").value = b.textContent; soHoje = false; aplicar(); });
+["fLoja","fRaio","fOrdem","fSemMinha"].forEach(c => $(c).onchange = aplicar);
+$("tirarLoja").onclick = () => { $("fLoja").value = ""; aplicar(); };
+$("verHoje").onclick = () => { soHoje = !soHoje; aplicar(); };
+$("maisBtn").onclick = () => { limite += 30; desenhar(); };
+
+$("novoCliente").onclick = () => { $("formCliente").hidden = false; $("cNome").focus(); };
+$("cancelaCliente").onclick = () => { $("formCliente").hidden = true; };
+$("cQuer").oninput = () => { const r = resumo(interpretar($("cQuer").value)); $("cEntendi").innerHTML = r ? "Entendi: " + r : ""; };
+$("qCli").oninput = desenharClientes;
+$("formCliente").onsubmit = ev => {
   ev.preventDefault();
-  const e = estadoAtual(); delete e.fPeriodo; delete e.fOrdem; delete e.fNovos;
-  const ped = {id: novoId(), nome: $("pNome").value.trim(), telefone: $("pTel").value.trim(), descricao: $("pDesc").value.trim() || resumoEstado(e),
-               estado: e, criado_em: new Date().toISOString(), status: "aberto"};
+  const e = interpretar($("cQuer").value);
+  const ped = {id: novoId(), nome: $("cNome").value.trim(), telefone: $("cTel").value.trim(), descricao: $("cQuer").value.trim(),
+               obs: $("cObs").value.trim(), estado: e, criado_em: new Date().toISOString(), status: "aberto"};
   mudar(d => { d.pedidos = d.pedidos || []; d.pedidos.unshift(ped); });
-  ["pNome","pTel","pDesc"].forEach(c => $(c).value = ""); $("formPedido").hidden = true;
+  ["cNome","cTel","cQuer","cObs"].forEach(c => $(c).value = ""); $("cEntendi").innerHTML = ""; $("formCliente").hidden = true;
 };
 
 $("abrirConfig").onclick = () => {
-  $("cRepo").value = cfg.repo || repoPadrao(); $("cToken").value = cfg.token || ""; $("cSenha").value = cfg.senha || "";
-  $("cNtfy").value = cfg.ntfy || ("radar-dthales-" + novoId()); $("cErro").textContent = "";
-  try { $("config").showModal(); } catch(e){ $("config").setAttribute("open",""); }
+  $("cfRepo").value = cfg.repo || repoPadrao(); $("cfToken").value = cfg.token || ""; $("cfSenha").value = cfg.senha || "";
+  $("cfNtfy").value = cfg.ntfy || (pedidosDados.config && pedidosDados.config.ntfy) || ("radar-dthales-" + novoId()); $("cfErro").textContent = "";
+  try { $("config").showModal(); } catch(e){ $("config").setAttribute("open", ""); }
 };
-$("copiaNtfy").onclick = async () => { try { await navigator.clipboard.writeText($("cNtfy").value); $("copiaNtfy").textContent = "Copiado"; } catch(e){ $("cNtfy").select(); } };
+$("copiaNtfy").onclick = async () => { try { await navigator.clipboard.writeText($("cfNtfy").value); $("copiaNtfy").textContent = "Copiado"; } catch(e){ $("cfNtfy").select(); } };
 $("salvaConfig").onclick = async () => {
-  const novo = {repo: $("cRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""), token: $("cToken").value.trim(), senha: $("cSenha").value, ntfy: $("cNtfy").value.trim()};
-  if (!novo.repo || !novo.token || novo.senha.length < 6){ $("cErro").textContent = "Preencha repositório, chave e uma senha de pelo menos 6 caracteres."; return; }
-  const antigo = cfg; cfg = novo; $("cErro").textContent = "Testando…";
+  const novo = {repo: $("cfRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""), token: $("cfToken").value.trim(), senha: $("cfSenha").value, ntfy: $("cfNtfy").value.trim()};
+  if (!novo.repo || !novo.token || novo.senha.length < 6){ $("cfErro").textContent = "Preencha a chave e a senha (mínimo 6 letras ou números)."; return; }
+  const antigo = cfg; cfg = novo; $("cfErro").textContent = "Testando…";
   try {
     const {sha, dados: rem} = await lerRemoto();
     rem.pedidos = rem.pedidos || [];
-    pedidosDados.pedidos.forEach(p => { if (!rem.pedidos.some(x => x.id === p.id)) rem.pedidos.push(p); });  // leva os pedidos deste aparelho
+    (pedidosDados.pedidos || []).forEach(p => { if (!rem.pedidos.some(x => x.id === p.id)) rem.pedidos.push(p); });
     rem.config = Object.assign({}, rem.config, {ntfy: rem.config && rem.config.ntfy ? rem.config.ntfy : novo.ntfy});
     cfg.ntfy = rem.config.ntfy;
     await gravarRemoto(rem, sha);
     pedidosDados = rem; salvarCache(); store.set("cfgAvisos", JSON.stringify(cfg));
-    try { await fetch("https://ntfy.sh/", {method:"POST", body: JSON.stringify({topic: cfg.ntfy, title:"Radar D'Thales", message:"✅ Avisos ligados! Você vai receber aqui quando aparecer carro para um pedido.", tags:["white_check_mark"]})}); } catch(e){}
-    $("config").close(); desenharPedidos(); info("✔ Avisos configurados. Mandei uma notificação de teste para o ntfy.");
-  } catch(e){ cfg = antigo; $("cErro").textContent = e.message; }
+    $("config").close(); desenharClientes(); info("✔ Configurado. Os clientes ficam iguais em todos os celulares configurados.");
+  } catch(e){ cfg = antigo; $("cfErro").textContent = e.message; }
 };
 
-$("abrirFiltros").onclick = () => $("filtros").classList.toggle("aberto");
-$("fechar").onclick = () => { $("filtros").classList.remove("aberto"); window.scrollTo({top:0}); };
-$("limpar").onclick = () => { aplicarEstado({}); aplicar(); };
-$("fMarca").onchange = () => { atualizarModelos(); aplicar(); };
-["fModelo","fCor","fCambio","fVend","fLoja","fOrdem","fNovos","fSemMinha"].forEach(c => $(c).onchange = aplicar);
-["q","fVersao","fAnoMin","fAnoMax","fPrecoMin","fPrecoMax","fKm","fRaio"].forEach(c => $(c).oninput = aplicar);
-function marcarPeriodo(){ document.querySelectorAll("#periodo button").forEach(b => b.classList.toggle("on", b.dataset.p === $("fPeriodo").value)); }
-document.querySelectorAll("#periodo button").forEach(b => b.onclick = () => { $("fPeriodo").value = b.dataset.p; marcarPeriodo(); aplicar(); });
-$("maisBtn").onclick = () => { limite += 40; desenhar(); };
-$("recarregar").onclick = carregar;
-
-const salvos = lerJSON("filtros", {});
-carregar().then(() => {
-  aplicarEstado(salvos); aplicar(); sincronizar();
-  store.set("ultimaVisita", dados.atualizado_em || new Date().toISOString());
-});
-setInterval(carregar, 5*60*1000);
+async function carregar(){
+  try {
+    const r = await fetch("data/anuncios.json?t=" + Date.now(), {cache: "no-store"});
+    dados = await r.json();
+  } catch(e){ $("status").textContent = "Ainda não há carros. O robô atualiza sozinho."; return; }
+  const at = new Date(dados.atualizado_em);
+  const lojas = [...new Set(dados.anuncios.map(a => a.loja).filter(Boolean))].sort((x,y) => x.localeCompare(y));
+  const atual = $("fLoja").value;
+  $("fLoja").innerHTML = `<option value="">Todas as lojas</option>` + lojas.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+  if (lojas.includes(atual)) $("fLoja").value = atual;
+  $("status").textContent = `${dados.anuncios.length} carros de ${lojas.length} lojas da região · atualizado ${at.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`;
+  $("amostra").hidden = !(dados.fontes||[]).some(f => f.fonte === "Demonstração");
+  montarLojas(); aplicar(); desenharClientes();
+}
+const salvos = lerJSON("busca", {});
+if (salvos.q) $("q").value = salvos.q;
+["fRaio","fOrdem"].forEach(c => { if (salvos[c]) $(c).value = salvos[c]; });
+$("fSemMinha").checked = !!salvos.fSemMinha;
+carregar().then(() => { if (salvos.fLoja) { $("fLoja").value = salvos.fLoja; aplicar(); } sincronizar(); });
+setInterval(carregar, 5 * 60 * 1000);
 }
 </script>
 </body>
