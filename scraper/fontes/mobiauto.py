@@ -66,6 +66,7 @@ def buscar(cfg):
     for pasta in cfg.get("tipos", ["carros", "motos"]):
         for cidade in cfg.get("cidades", []):
             slug, max_pag = cidade["slug"], cidade.get("max_paginas", cfg.get("max_paginas", 15))
+            inicio, total = len(saida), 0
             for pagina in range(1, max_pag + 1):
                 url = f"https://www.mobiauto.com.br/comprar/{pasta}/{slug}" + (f"?page={pagina}" if pagina > 1 else "")
                 try:
@@ -77,6 +78,7 @@ def buscar(cfg):
                 if not m:
                     break
                 deals = (json.loads(m.group(1)).get("props", {}).get("pageProps", {}) or {}).get("deals") or {}
+                total = deals.get("numResults") or total
                 novos = [r for r in deals.get("results") or [] if r.get("id") not in vistos]
                 if not novos:
                     break
@@ -86,4 +88,10 @@ def buscar(cfg):
                 if pagina * 24 >= (deals.get("numResults") or 0):
                     break
                 time.sleep(1.2)
+            # cidade grande lida só em parte: os carros entram e saem da lista conforme a ordem do site,
+            # então não dá para dizer quais são novos de verdade -> nunca marcamos como "novo" (evita relatório falso)
+            parcial = total > (len(saida) - inicio) + 5
+            for a in saida[inicio:]:
+                a["base"] = f"mob:{pasta}:{slug}"
+                a["parcial"] = parcial
     return saida

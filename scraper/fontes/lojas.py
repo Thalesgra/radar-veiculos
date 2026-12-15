@@ -65,6 +65,7 @@ def _buscar_loja(loja):
                 "url": a.get("url") or loja["url"],
                 "foto": a.get("foto"),
                 "publicado_em": None,
+                "base": f"loja:{loja['nome']}:{loja.get('plataforma', '')}",
             })
         if not paginacao:
             break
