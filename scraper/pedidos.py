@@ -129,7 +129,7 @@ def conferir(anuncios: list):
 
     enviados = 0
     for ped in dados.get("pedidos", []):
-        if ped.get("status") == "atendido":
+        if ped.get("status") == "atendido" or ped.get("resultado") == "Venda realizada":
             continue
         criado = ped.get("criado_em") or ""
         for a in anuncios:
@@ -142,7 +142,7 @@ def conferir(anuncios: list):
             avisados.add(marca)
             if not topico:
                 continue
-            titulo = f"🚗 Achei para {ped.get('nome') or 'cliente'}"
+            titulo = f"🚗 Achei para {ped.get('nome') or 'cliente'}" + (f" ({ped['vendedor'].title()})" if ped.get("vendedor") and ped["vendedor"] != "Outro" else "")
             loja = a.get("loja") or "Particular"
             msg = (f"{a.get('titulo')} {a.get('ano') or ''} — {_brl(a.get('preco'))}\n"
                    f"{loja} · {a.get('cidade') or ''} ({round(a['distancia_km']) if a.get('distancia_km') is not None else '?'} km)\n"
