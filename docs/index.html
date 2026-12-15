@@ -249,6 +249,7 @@
         <p class="dica" style="color:#334155">No notebook (ou celular) que já funciona, abra ⚙️ → <b>Mostrar QR</b>. Depois toque aqui:</p>
         <button type="button" class="btn azul" id="btnLerQr" style="width:100%">📷 Ler QR code</button>
         <video id="qrVideo" playsinline muted hidden style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>
+        <button type="button" class="btn cinza" id="btnTrocarCam" hidden style="width:100%;margin-top:8px">🔄 Trocar câmera (frente / trás)</button>
       </div>
       <div id="qrMostrar" hidden>
         <b>Configurar outro celular</b>
@@ -807,29 +808,51 @@ async function aplicarPacote(o){
   else $("qrErro").textContent = $("cfErro").textContent || "Não consegui salvar.";
 }
 let lendo = null;
-function pararLeitura(){ if (lendo){ lendo.getTracks().forEach(t => t.stop()); lendo = null; } $("qrVideo").hidden = true; }
-$("btnLerQr").onclick = async () => {
-  $("qrErro").textContent = "";
+function pararLeitura(){ if (lendo){ lendo.getTracks().forEach(t => t.stop()); lendo = null; } $("qrVideo").hidden = true; $("btnTrocarCam").hidden = true; }
+let camAtual = 0, cams = [];
+async function abrirCamera(){
+  pararLeitura();
+  const tentar = async c => { try { return await navigator.mediaDevices.getUserMedia({video: c, audio: false}); } catch(e){ return null; } };
+  let st = null;
+  if (cams.length) st = await tentar({deviceId: {exact: cams[camAtual % cams.length].deviceId}});
+  if (!st) st = await tentar({facingMode: {exact: "environment"}});
+  if (!st) st = await tentar({facingMode: "environment"});
+  if (!st) st = await tentar(true);
+  if (!st) throw new Error("camera");
+  lendo = st;
   try {
-    await carregarScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js");
-    lendo = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
-  } catch(e){ $("qrErro").textContent = "Não consegui abrir a câmera. Permita o uso da câmera para este site e tente de novo."; return; }
-  const v = $("qrVideo"); v.srcObject = lendo; v.hidden = false; await v.play();
-  const cv = document.createElement("canvas"), ctx = cv.getContext("2d", {willReadFrequently: true});
+    cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const id = st.getVideoTracks()[0].getSettings().deviceId;
+    const i = cams.findIndex(c => c.deviceId === id); if (i >= 0) camAtual = i;
+  } catch(e){}
+  const v = $("qrVideo"); v.srcObject = st; v.hidden = false; await v.play();
+  $("btnTrocarCam").hidden = cams.length < 2;
+}
+$("btnTrocarCam").onclick = async () => { camAtual = (camAtual + 1) % Math.max(cams.length, 1); try { await abrirCamera(); lerQuadros(); } catch(e){ $("qrErro").textContent = "Não consegui trocar a câmera."; } };
+let lendoLoop = false;
+function lerQuadros(){
+  if (lendoLoop) return; lendoLoop = true;
+  const v = $("qrVideo"), cv = document.createElement("canvas"), ctx = cv.getContext("2d", {willReadFrequently: true});
   const passo = async () => {
-    if (!lendo) return;
+    if (!lendo){ lendoLoop = false; return; }
     if (v.videoWidth){
       cv.width = v.videoWidth; cv.height = v.videoHeight; ctx.drawImage(v, 0, 0);
       const r = window.jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
       if (r && r.data){
         const o = pacoteDeTexto(r.data);
-        if (o){ pararLeitura(); await aplicarPacote(o); return; }
+        if (o){ pararLeitura(); lendoLoop = false; await aplicarPacote(o); return; }
         $("qrErro").textContent = "Esse QR não é o do Radar D'Thales.";
       }
     }
     requestAnimationFrame(passo);
   };
   passo();
+}
+$("btnLerQr").onclick = async () => {
+  $("qrErro").textContent = "";
+  try { await carregarScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"); await abrirCamera(); }
+  catch(e){ $("qrErro").textContent = "Não consegui abrir a câmera. Permita o uso da câmera para este site e tente de novo."; return; }
+  lerQuadros();
 };
 $("btnMostrarQr").onclick = async () => {
   if (!configurado()){ $("qrErro").textContent = "Este aparelho ainda não está configurado."; return; }
