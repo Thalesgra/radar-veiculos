@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar D'Thales Veículos</title>
+<meta name="claude:search" content="Painel de anúncios de carros, motos e caminhões à venda em lojas e particulares de uma região, ordenados pela distância. Tem busca, filtros de marca, modelo, versão, cor, ano, preço, km, loja e site, pedidos de clientes salvos e botão de contato da loja. Lista em cartões no estilo de um classificado de veículos.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icone-180.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Radar D'Thales">
+<style>
+  :root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#1e3fbf;--accent:#1e3fbf;--laranja:#f97316;--ok:#16a34a;--bad:#dc2626;--chip:#eef2f7;--wa:#128c4a}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+  header{background:#fff;color:var(--ink);padding:10px 16px 12px;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  header h1{margin:0;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--muted)}
+  header h1 img{height:50px;width:auto;display:block}
+  header .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .bar{display:flex;gap:8px;margin-top:10px}
+  .bar input{flex:1;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:10px 12px;font-size:16px}
+  .btn{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+  .btn-f{background:var(--accent);color:#fff}.btn-l{background:var(--chip);color:var(--ink)}
+  main{max-width:1100px;margin:0 auto;padding:12px}
+  .status{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .pill{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+  .pill.ok::before{content:"● ";color:var(--ok)}.pill.bad::before{content:"● ";color:var(--bad)}
+  .box{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line)}
+  #filtros{display:none}#filtros.aberto{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.full{grid-column:1/-1}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;font-weight:600}
+  select,input[type=number],input[type=text]{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
+  .duplo{display:flex;gap:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips label,.chk{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:99px;padding:7px 12px;font-size:13px;color:var(--ink);margin:0;font-weight:500}
+  input[type=range]{width:100%}
+  .acoes{display:flex;gap:8px;margin-top:12px}
+  .lista-ped{display:grid;gap:8px;margin-top:10px}
+  .pc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+  .pc.ok{background:#f0fdf4;border-color:#bbf7d0}.pc.feito{opacity:.55}
+  .pc .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .pc .nome{font-weight:750;font-size:15px}.pc .data{font-size:12px;color:var(--muted)}
+  .pc .desc{font-size:13.5px}
+  .pc .res{font-size:13px;font-weight:650}
+  .pc .bts{display:flex;gap:6px;flex-wrap:wrap}
+  .pc .bts button,.pc .bts a{font-size:12.5px;font-weight:650;border:0;border-radius:8px;padding:8px 10px;background:var(--chip);color:var(--ink);text-decoration:none;cursor:pointer}
+  .pc .bts .wa{background:var(--wa);color:#fff}
+  .dica{font-size:12.5px;color:var(--muted);margin:6px 0}.erro{color:var(--bad);font-weight:650}
+  .aviso-cfg{font-size:12.5px;background:#fff7ed;color:#9a3412;border-radius:8px;padding:7px 9px;margin-top:8px}
+  .novo-ped{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  dialog{border:0;border-radius:16px;padding:16px;width:min(460px,94vw);max-height:90vh}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog h2{margin:0 0 4px;font-size:18px}
+  dialog label{margin-top:10px}
+  .ped{flex:none;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;cursor:pointer}
+  .ped b{font-weight:700}.ped .n{background:var(--laranja);color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800}
+  .ped .x{color:var(--muted);padding:0 2px}
+  .resumo{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:14px;color:var(--muted);gap:8px}
+  .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+  .card{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+  .card.minha{border:2px solid #93c5fd}
+  .foto{aspect-ratio:16/9;background:#dfe3ea center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:30px;text-decoration:none}
+  .foto.sem{aspect-ratio:3/1}
+  .tag{position:absolute;top:8px;font-weight:800;font-size:12px;padding:4px 9px;border-radius:99px}
+  .dist{left:8px;background:rgba(17,24,39,.85);color:#fff}
+  .novo{right:8px;background:var(--laranja);color:#fff;font-size:11px}
+  .meu{right:8px;top:auto;bottom:8px;background:#1d4ed8;color:#fff;font-size:11px}
+  .corpo{padding:11px 12px 12px;display:flex;flex-direction:column;gap:5px}
+  .tit{font-weight:650;font-size:15px;line-height:1.25;color:inherit;text-decoration:none}
+  .preco{font-size:19px;font-weight:800}
+  .baixou{font-size:12px;color:var(--ok);font-weight:700}
+  .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+  .loja{font-size:13.5px;font-weight:650}
+  .rodape{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin-top:3px;flex-wrap:wrap}
+  .rodape a{color:#1d4ed8;text-decoration:none}
+  .contato{display:flex;gap:6px;margin-top:4px}
+  .contato a{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:700;border-radius:9px;padding:9px 6px}
+  .wa{background:var(--wa);color:#fff}.ver{background:var(--chip);color:var(--ink)}
+  .vazio{text-align:center;color:var(--muted);padding:40px 10px}
+  details summary{font-weight:650;font-size:14px;cursor:pointer}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .links a{background:var(--chip);color:var(--ink);text-decoration:none;font-size:13px;padding:7px 11px;border-radius:9px}
+  .lojas{display:grid;gap:6px;margin-top:10px}
+  .lojas button{display:flex;justify-content:space-between;gap:8px;background:var(--chip);border:0;border-radius:9px;padding:9px 11px;font-size:13.5px;text-align:left;cursor:pointer;color:var(--ink)}
+  .mais{display:block;margin:16px auto}
+  .periodo{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+  .periodo button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+  .periodo button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .quando{font-size:12.5px;font-weight:700;color:var(--laranja)}
+  .quando.velho{color:var(--muted);font-weight:500}
+  .amostra{font-size:13.5px;font-weight:700;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="logo.jpg" alt="Grupo D'Thales Veículos" width="167" height="50"><span>Radar de Veículos</span></h1>
+  <div class="sub" id="sub">Bebedouro e região · carregando…</div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="O que o cliente procura? ex.: strada 2021 freedom" autocomplete="off">
+    <button class="btn btn-f" id="abrirFiltros">Filtros</button>
+  </div>
+</header>
+
+<main>
+  <div class="status" id="status"></div>
+  <div class="amostra" id="amostra" hidden>⚠️ DEMONSTRAÇÃO: estes carros são fictícios, só para mostrar o visual. Os anúncios reais aparecem quando o robô estiver no ar.</div>
+
+  <div class="periodo" id="periodo">
+    <button data-p="hoje" class="on">Hoje</button>
+    <button data-p="24h">24 horas</button>
+    <button data-p="3d">3 dias</button>
+    <button data-p="7d">7 dias</button>
+    <button data-p="tudo">Tudo</button>
+  </div>
+  <input type="hidden" id="fPeriodo" value="hoje">
+
+  <div class="box" id="boxPedidos">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <label style="margin:0;font-size:14px;color:var(--ink)">📋 Pedidos de clientes</label>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-f" id="novoPedido" style="padding:6px 12px;min-height:36px;font-size:13px">+ Novo pedido</button>
+        <button class="btn btn-l" id="abrirConfig" title="Configurar avisos" style="padding:6px 10px;min-height:36px">⚙️</button>
+      </div>
+    </div>
+    <div class="aviso-cfg" id="avisoCfg" hidden>Avisos no celular desligados. Toque em ⚙️ para configurar (uma vez só).</div>
+    <form class="novo-ped" id="formPedido" hidden>
+      <p class="dica">Primeiro digite na busca e ajuste os filtros com o que o cliente quer (ex.: “strada”, ano de 2020, até 90 mil). Depois preencha:</p>
+      <div class="grid">
+        <div><label for="pNome">Nome do cliente</label><input id="pNome" type="text" autocomplete="off" required></div>
+        <div><label for="pTel">Telefone / WhatsApp</label><input id="pTel" type="tel" inputmode="tel" placeholder="(17) 99999-9999"></div>
+        <div class="full"><label for="pDesc">O que ele procura</label><input id="pDesc" type="text" placeholder="ex.: Strada Freedom 2020+ até 90 mil, branca"></div>
+      </div>
+      <p class="dica" id="pResumo"></p>
+      <div class="acoes"><button type="button" class="btn btn-l" id="cancelaPedido">Cancelar</button><button class="btn btn-f" style="flex:1">Salvar pedido e avisar quando aparecer</button></div>
+    </form>
+    <div class="lista-ped" id="pedidos"></div>
+    <div class="dica" id="syncInfo"></div>
+  </div>
+
+  <dialog id="config">
+    <form method="dialog" id="formConfig">
+      <h2>Avisos no celular</h2>
+      <p class="dica">Os pedidos ficam guardados no GitHub <b>criptografados</b> (ninguém lê nome e telefone dos clientes sem a senha). O robô confere a cada 30 min e manda notificação pelo app grátis <b>ntfy</b>.</p>
+      <label for="cRepo">Repositório (usuário/nome)</label><input id="cRepo" type="text" autocomplete="off">
+      <label for="cToken">Chave do GitHub (token)</label><input id="cToken" type="password" autocomplete="off" placeholder="github_pat_...">
+      <label for="cSenha">Senha dos pedidos</label><input id="cSenha" type="password" autocomplete="off" placeholder="a mesma do segredo PEDIDOS_SENHA">
+      <label>Canal de notificação (ntfy)</label>
+      <div class="duplo"><input id="cNtfy" type="text" readonly><button type="button" class="btn btn-l" id="copiaNtfy">Copiar</button></div>
+      <p class="dica">No celular: instale o app <b>ntfy</b> (App Store / Play Store) → “+” → cole esse nome do canal → Inscrever. Pronto.</p>
+      <p class="dica erro" id="cErro"></p>
+      <div class="acoes"><button value="cancel" class="btn btn-l" formnovalidate>Fechar</button><button type="button" class="btn btn-f" id="salvaConfig" style="flex:1">Salvar e testar</button></div>
+    </form>
+  </dialog>
+
+  <section id="filtros" class="box">
+    <div class="grid">
+      <div class="full"><label>Tipo</label><div class="chips" id="fTipo"></div></div>
+      <div><label>Marca</label><select id="fMarca"></select></div>
+      <div><label>Modelo</label><select id="fModelo"></select></div>
+      <div class="full"><label>Versão (contém)</label><input id="fVersao" type="text" placeholder="ex.: freedom, 1.0 turbo, diesel, 4x4"></div>
+      <div><label>Cor</label><select id="fCor"></select></div>
+      <div><label>Câmbio</label><select id="fCambio"><option value="">Todos</option><option>Manual</option><option>Automático</option></select></div>
+      <div><label>Vendedor</label><select id="fVend"><option value="">Lojas e particulares</option><option>Loja</option><option>Particular</option></select></div>
+      <div><label>Loja</label><select id="fLoja"></select></div>
+      <div class="full"><label>Ano</label><div class="duplo"><input id="fAnoMin" type="number" placeholder="de" inputmode="numeric"><input id="fAnoMax" type="number" placeholder="até" inputmode="numeric"></div></div>
+      <div class="full"><label>Preço (R$)</label><div class="duplo"><input id="fPrecoMin" type="number" placeholder="de" inputmode="numeric" step="1000"><input id="fPrecoMax" type="number" placeholder="até" inputmode="numeric" step="1000"></div></div>
+      <div class="full"><label>KM máximo</label><input id="fKm" type="number" placeholder="ex.: 100000" inputmode="numeric" step="5000"></div>
+      <div class="full"><label>Distância máxima: <span id="raioTxt">100</span> km</label><input id="fRaio" type="range" min="5" max="100" step="5" value="100"></div>
+      <div class="full"><label>Sites</label><div class="chips" id="fFonte"></div></div>
+      <div class="full chips">
+        <label class="chk"><input type="checkbox" id="fNovos"> Só novos desde minha última visita</label>
+        <label class="chk"><input type="checkbox" id="fSemMinha"> Esconder meu estoque</label>
+      </div>
+      <div class="full"><label>Ordenar por</label>
+        <select id="fOrdem">
+          <option value="recente">Mais recentes primeiro</option>
+          <option value="dist">Mais perto primeiro</option>
+          <option value="precoAsc">Menor preço</option>
+          <option value="precoDesc">Maior preço</option>
+          <option value="anoDesc">Ano mais novo</option>
+          <option value="kmAsc">Menos rodado</option>
+        </select></div>
+    </div>
+    <div class="acoes">
+      <button class="btn btn-l" id="limpar">Limpar</button>
+      <button class="btn btn-f" id="fechar" style="flex:1">Ver resultados</button>
+    </div>
+  </section>
+
+  <details class="box" id="boxLojas">
+    <summary>Lojas encontradas (<span id="nLojas">0</span>)</summary>
+    <div class="lojas" id="lojas"></div>
+  </details>
+
+  <details class="box">
+    <summary>Buscar também no Facebook e outros sites (abre manualmente)</summary>
+    <div class="links">
+      <a target="_blank" rel="noopener" href="https://www.facebook.com/marketplace/category/vehicles?radius=100&sortBy=creation_time_descend">Facebook Marketplace · veículos</a>
+      <a target="_blank" rel="noopener" href="https://www.icarros.com.br/comprar/usados/bebedouro-sp">iCarros Bebedouro</a>
+      <a target="_blank" rel="noopener" href="https://www.webmotors.com.br/carros/sp-bebedouro">Webmotors Bebedouro</a>
+      <a target="_blank" rel="noopener" href="https://www.olx.com.br/autos-e-pecas/estado-sp/regiao-de-sao-jose-do-rio-preto/bebedouro">OLX Bebedouro</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=carro+%C3%A0+venda+Bebedouro+SP&tbs=qdr:d">Google (últimas 24h)</a>
+    </div>
+  </details>
+
+  <div class="resumo"><span id="contagem"></span><button class="btn btn-l" id="recarregar" style="padding:6px 10px;font-size:13px;min-height:32px">↻ Atualizar</button></div>
+  <div class="lista" id="lista"></div>
+  <button class="btn btn-l mais" id="maisBtn" hidden>Mostrar mais</button>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => v == null ? "Preço não informado" : v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const norm = s => (s||"").toString().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const titulo = s => (s||"").toLowerCase().replace(/(^|\s|-)\S/g, c => c.toUpperCase());
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+const lerJSON = (k, padrao) => { try { return JSON.parse(store.get(k) || "") ?? padrao; } catch(e){ return padrao; } };
+
+let dados = {anuncios:[], fontes:[]}, filtrados = [], limite = 40;
+const ultimaVisita = store.get("ultimaVisita");
+const tiposSel = new Set(), fontesSel = new Set();
+
+const CAMPOS = ["fPeriodo","q","fMarca","fModelo","fVersao","fCor","fCambio","fVend","fLoja","fAnoMin","fAnoMax","fPrecoMin","fPrecoMax","fKm","fRaio","fOrdem"];
+const CHECKS = ["fNovos","fSemMinha"];
+
+function estadoAtual(){
+  const o = {}; CAMPOS.forEach(c => o[c] = $(c).value); CHECKS.forEach(c => o[c] = $(c).checked);
+  o.tipos = [...tiposSel]; o.fontes = [...fontesSel]; return o;
+}
+function aplicarEstado(o){
+  CAMPOS.forEach(c => { $(c).value = o[c] ?? (c==="fRaio" ? 100 : c==="fOrdem" ? "recente" : c==="fPeriodo" ? "hoje" : ""); if (c==="fMarca") atualizarModelos(); });
+  CHECKS.forEach(c => $(c).checked = !!o[c]);
+  tiposSel.clear(); (o.tipos||[]).forEach(t => tiposSel.add(t));
+  fontesSel.clear(); (o.fontes||[]).forEach(t => fontesSel.add(t));
+  montarChips($("fTipo"), [...new Set(dados.anuncios.map(a=>a.tipo))].sort(), tiposSel);
+  montarChips($("fFonte"), todasFontes(), fontesSel);
+}
+const todasFontes = () => [...new Set(dados.anuncios.flatMap(a => [a.fonte, ...(a.tambem_em||[]).map(t=>t.fonte)]))].sort();
+
+async function carregar(){
+  try {
+    const r = await fetch("data/anuncios.json?t=" + Date.now(), {cache:"no-store"});
+    dados = await r.json();
+  } catch(e) {
+    $("sub").textContent = "Ainda não há anúncios. O robô roda a cada 30 min.";
+    return;
+  }
+  const at = new Date(dados.atualizado_em);
+  $("sub").textContent = `${dados.origem.cidade}-${dados.origem.uf} + ${dados.raio_km} km · atualizado ${at.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`;
+  $("status").innerHTML = (dados.fontes||[]).map(f =>
+    `<span class="pill ${f.ok?"ok":"bad"}" title="${esc(f.msg)}">${esc(f.fonte)}: ${f.ok ? f.qtd + " anúncios" : "falhou"}</span>`).join("");
+  $("amostra").hidden = !(dados.fontes||[]).some(f => f.fonte === "Demonstração");
+  montarOpcoes();
+  montarLojas();
+  aplicar();
+}
+
+function opcoes(sel, valores, rotuloTodos, rotulo = titulo){
+  const atual = sel.value;
+  sel.innerHTML = `<option value="">${rotuloTodos}</option>` + valores.map(v => `<option value="${esc(v)}">${esc(rotulo(v))}</option>`).join("");
+  if (valores.includes(atual)) sel.value = atual;
+}
+const unicos = arr => [...new Set(arr.filter(Boolean).map(norm))].sort();
+
+function montarChips(cont, valores, conjunto){
+  cont.innerHTML = valores.map(v => `<label><input type="checkbox" value="${esc(v)}" ${conjunto.has(v)?"checked":""}> ${esc(v)}</label>`).join("");
+  cont.querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? conjunto.add(i.value) : conjunto.delete(i.value); aplicar(); });
+}
+
+function montarOpcoes(){
+  const A = dados.anuncios;
+  montarChips($("fTipo"), [...new Set(A.map(a=>a.tipo))].sort(), tiposSel);
+  montarChips($("fFonte"), todasFontes(), fontesSel);
+  opcoes($("fMarca"), unicos(A.map(a=>a.marca)), "Todas");
+  atualizarModelos();
+  opcoes($("fCor"), unicos(A.map(a=>a.cor)), "Todas");
+  opcoes($("fLoja"), [...new Set(A.map(a=>a.loja).filter(Boolean))].sort((x,y)=>x.localeCompare(y)), "Todas", v => v);
+}
+function atualizarModelos(){
+  const m = $("fMarca").value;
+  opcoes($("fModelo"), unicos(dados.anuncios.filter(a => !m || norm(a.marca)===m).map(a=>a.modelo)), "Todos");
+}
+
+function montarLojas(){
+  const cont = {};
+  dados.anuncios.forEach(a => { if (a.loja) { const k = a.loja; cont[k] = cont[k] || {n:0, tel:a.telefone, cidade:a.cidade, dist:a.distancia_km}; cont[k].n++; } });
+  const lista = Object.entries(cont).sort((x,y) => (x[1].dist??999)-(y[1].dist??999) || y[1].n-x[1].n);
+  $("nLojas").textContent = lista.length;
+  $("lojas").innerHTML = lista.map(([nome, i]) =>
+    `<button data-loja="${esc(nome)}"><span><b>${esc(nome)}</b><br><small>${esc(i.cidade||"")}${i.tel ? " · " + esc(i.tel) : ""}</small></span><span>${i.n} veíc.</span></button>`).join("");
+  $("lojas").querySelectorAll("button").forEach(b => b.onclick = () => { aplicarEstado({}); $("fLoja").value = b.dataset.loja; aplicar(); window.scrollTo({top: $("contagem").offsetTop - 140, behavior:"smooth"}); });
+}
+
+function filtrar(o, lista){
+  const q = norm(o.q).split(/\s+/).filter(Boolean);
+  const anoMin = +o.fAnoMin || 0, anoMax = +o.fAnoMax || 9999, pMin = +o.fPrecoMin || 0, pMax = +o.fPrecoMax || Infinity;
+  const km = +o.fKm || Infinity, raio = +o.fRaio || 100, versao = norm(o.fVersao);
+  const tipos = new Set(o.tipos||[]), fontes = new Set(o.fontes||[]);
+  return lista.filter(a => {
+    if (tipos.size && !tipos.has(a.tipo)) return false;
+    if (fontes.size && !fontes.has(a.fonte) && !(a.tambem_em||[]).some(t => fontes.has(t.fonte))) return false;
+    if (o.fMarca && norm(a.marca) !== o.fMarca) return false;
+    if (o.fModelo && norm(a.modelo) !== o.fModelo) return false;
+    if (versao && !norm(a.versao + " " + a.titulo).includes(versao)) return false;
+    if (o.fCor && norm(a.cor) !== o.fCor) return false;
+    if (o.fCambio && a.cambio !== o.fCambio) return false;
+    if (o.fVend && a.vendedor !== o.fVend) return false;
+    if (o.fLoja && a.loja !== o.fLoja) return false;
+    if (o.fSemMinha && a.minha_loja) return false;
+    if (a.ano ? (a.ano < anoMin || a.ano > anoMax) : (anoMin || anoMax < 9999)) return false;
+    if (a.preco != null ? (a.preco < pMin || a.preco > pMax) : (pMin || pMax < Infinity)) return false;
+    if (a.km != null && a.km > km) return false;
+    if (a.distancia_km != null && a.distancia_km > raio) return false;
+    if (o.fNovos && !ehNovo(a)) return false;
+    if (!dentroPeriodo(a, o.fPeriodo || "hoje")) return false;
+    if (q.length){
+      const t = norm([a.titulo,a.marca,a.modelo,a.versao,a.cidade,a.cor,a.loja,a.ano,a.cambio].join(" "));
+      if (!q.every(p => t.includes(p))) return false;
+    }
+    return true;
+  });
+}
+
+function aplicar(){
+  const o = estadoAtual();
+  $("raioTxt").textContent = o.fRaio;
+  marcarPeriodo();
+  filtrados = filtrar(o, dados.anuncios);
+  const D = a => a.distancia_km ?? 9999;
+  const ord = {
+    dist: (a,b) => D(a)-D(b) || (b.data_ref||"").localeCompare(a.data_ref||""),
+    recente: (a,b) => (b.data_ref||"").localeCompare(a.data_ref||"") || D(a)-D(b),
+    precoAsc: (a,b) => (a.preco??1e12)-(b.preco??1e12),
+    precoDesc: (a,b) => (b.preco??-1)-(a.preco??-1),
+    anoDesc: (a,b) => (b.ano??0)-(a.ano??0) || D(a)-D(b),
+    kmAsc: (a,b) => (a.km??1e9)-(b.km??1e9),
+  }[o.fOrdem] || ((a,b) => (b.data_ref||"").localeCompare(a.data_ref||""));
+  filtrados.sort(ord);
+  limite = 40;
+  desenhar();
+  desenharPedidos();
+  store.set("filtros", JSON.stringify(o));
+}
+
+const hojeLocal = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+function dentroPeriodo(a, p){
+  if (p === "tudo") return true;
+  if (!a.data_ref) return false;
+  const t = new Date(a.data_ref);
+  if (p === "hoje") return t >= hojeLocal();
+  const horas = {"24h":24, "3d":72, "7d":168}[p] || 24;
+  return Date.now() - t < horas * 3600e3;
+}
+function ehNovo(a){
+  if (!a.data_ref) return false;
+  if (ultimaVisita) return a.data_ref > ultimaVisita;
+  return new Date(a.data_ref) >= hojeLocal();
+}
+function quando(a){
+  if (!a.data_ref) return `<span class="quando velho">Estoque antigo</span>`;
+  const t = new Date(a.data_ref), min = Math.round((Date.now() - t) / 60000);
+  const hora = t.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  let txt;
+  if (t >= hojeLocal()) txt = min < 60 ? `Entrou há ${Math.max(1,min)} min` : `Entrou hoje às ${hora}`;
+  else { const dias = Math.ceil((hojeLocal() - t) / 864e5); txt = dias === 1 ? `Ontem às ${hora}` : `Há ${dias} dias`; }
+  return `<span class="quando${t >= hojeLocal() ? "" : " velho"}">🕒 ${txt}</span>`;
+}
+
+function whats(tel, a){
+  const d = (tel||"").replace(/\D/g,"");
+  if (d.length < 10) return "";
+  const msg = encodeURIComponent(`Olá! Vi o ${a.titulo}${a.ano ? " " + a.ano : ""} por ${brl(a.preco)}. Ainda está disponível?`);
+  return `https://wa.me/55${d}?text=${msg}`;
+}
+
+function cartao(a){
+  const icone = a.tipo==="Moto"?"🏍️":a.tipo==="Caminhão"?"🚚":"🚗";
+  const dist = a.distancia_km==null ? "? km" : a.distancia_km < 1 ? "Em " + a.cidade : Math.round(a.distancia_km) + " km";
+  const wa = whats(a.telefone, a);
+  const tambem = (a.tambem_em||[]).map(t => `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.fonte)}</a>`).join(" · ");
+  return `<div class="card${a.minha_loja ? " minha" : ""}">
+    <a class="foto${a.foto ? "" : " sem"}" href="${esc(a.url)}" target="_blank" rel="noopener" ${a.foto ? `style="background-image:url('${esc(a.foto)}')"` : ""}>${a.foto ? "" : icone}
+      <span class="tag dist">${esc(dist)}</span>
+      ${ehNovo(a) ? `<span class="tag novo">NOVO</span>` : ""}
+      ${a.minha_loja ? `<span class="tag meu">SEU ESTOQUE</span>` : ""}
+    </a>
+    <div class="corpo">
+      <a class="tit" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titulo)}</a>
+      ${quando(a)}
+      <div class="preco">${brl(a.preco)}</div>
+      ${a.preco_anterior ? `<div class="baixou">↓ baixou de ${brl(a.preco_anterior)}</div>` : ""}
+      <div class="meta">
+        ${a.ano ? `<span>${a.ano}</span>` : ""}${a.km!=null ? `<span>${a.km.toLocaleString("pt-BR")} km</span>` : ""}
+        ${a.cor ? `<span>${esc(titulo(a.cor))}</span>` : ""}${a.cambio ? `<span>${esc(a.cambio)}</span>` : ""}
+      </div>
+      <div class="loja">${a.loja ? "🏪 " + esc(a.loja) : "👤 Particular"} <span style="font-weight:400;color:var(--muted)">· ${esc(a.cidade || "?")}</span></div>
+      <div class="contato">
+        ${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+        <a class="ver" href="${esc(a.url)}" target="_blank" rel="noopener">Ver anúncio</a>
+      </div>
+      <div class="rodape"><span>✔ no ar em ${esc(a.fonte)} às ${new Date(a.ultimo_visto).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>${tambem ? `<span>também em: ${tambem}</span>` : ""}</div>
+    </div>
+  </div>`;
+}
+
+function desenhar(){
+  const novos = filtrados.filter(ehNovo).length;
+  const nomeP = {hoje:"de hoje", "24h":"das últimas 24h", "3d":"dos últimos 3 dias", "7d":"dos últimos 7 dias", tudo:"no total"}[$("fPeriodo").value];
+  $("contagem").textContent = `${filtrados.length} veículos ${nomeP}` + (novos && $("fPeriodo").value !== "hoje" ? ` · ${novos} novos` : "");
+  if (!filtrados.length){ $("lista").innerHTML = `<div class="vazio">Nenhum veículo ${nomeP} com esses filtros.<br><br><button class="btn btn-l" onclick="document.querySelector('[data-p=tudo]').click()">Ver todos os períodos</button></div>`; $("maisBtn").hidden = true; return; }
+  $("lista").innerHTML = filtrados.slice(0, limite).map(cartao).join("");
+  $("maisBtn").hidden = filtrados.length <= limite;
+}
+
+// ================== PEDIDOS DE CLIENTES (sincronizados e criptografados) ==================
+let cfg = lerJSON("cfgAvisos", {});
+let pedidosDados = lerJSON("pedidosCache", {pedidos: [], config: {}});
+let pedidos = pedidosDados.pedidos || [];
+const legado = lerJSON("pedidos", []);  // pedidos da versão anterior (só no aparelho)
+if (legado.length && !pedidos.length){ pedidos = legado.map(p => ({id: novoId(), nome: p.nome, telefone:"", descricao: p.nome, estado: p.estado, criado_em: new Date().toISOString(), status:"aberto"})); }
+
+function novoId(){ return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function repoPadrao(){
+  const h = location.hostname; if (!h.endsWith(".github.io")) return "";
+  return h.split(".")[0] + "/" + (location.pathname.split("/").filter(Boolean)[0] || "");
+}
+const configurado = () => !!(cfg.repo && cfg.token && cfg.senha);
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const deb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+const utf8de64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+
+async function chave(senha, sal){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt: sal, iterations: 200000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function cifrar(obj, senha){
+  const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await chave(senha, sal), new TextEncoder().encode(JSON.stringify(obj)));
+  return {v:1, salt: b64(sal), iv: b64(iv), ct: b64(ct)};
+}
+async function decifrar(pac, senha){
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv: deb64(pac.iv)}, await chave(senha, deb64(pac.salt)), deb64(pac.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+const API = () => `https://api.github.com/repos/${cfg.repo}/contents/docs/data/pedidos.enc`;
+async function lerRemoto(){
+  const r = await fetch(API() + "?t=" + Date.now(), {headers: {Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json"}, cache: "no-store"});
+  if (r.status === 404) return {sha: null, dados: {pedidos: [], config: {}}};
+  if (!r.ok) throw new Error(r.status === 401 ? "Chave do GitHub inválida" : "GitHub respondeu " + r.status);
+  const j = await r.json();
+  let dados;
+  try { dados = await decifrar(JSON.parse(utf8de64(j.content)), cfg.senha); }
+  catch(e){ throw new Error("Senha dos pedidos não confere com a já usada"); }
+  return {sha: j.sha, dados};
+}
+async function gravarRemoto(dados, sha){
+  const corpo = {message: "Atualiza pedidos", content: b64utf8(JSON.stringify(await cifrar(dados, cfg.senha)))};
+  if (sha) corpo.sha = sha;
+  const r = await fetch(API(), {method: "PUT", headers: {Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json"}, body: JSON.stringify(corpo)});
+  if (!r.ok) throw new Error("Não consegui salvar no GitHub (" + r.status + ")");
+}
+
+// aplica uma mudança sempre sobre a versão mais nova (vários aparelhos podem usar ao mesmo tempo)
+async function mudar(fn){
+  if (!configurado()){ fn(pedidosDados); salvarCache(); desenharPedidos(); return; }
+  info("Salvando…");
+  try {
+    for (let tentativa = 0; tentativa < 3; tentativa++){
+      const {sha, dados: rem} = await lerRemoto();
+      rem.pedidos = rem.pedidos || []; rem.config = Object.assign({}, rem.config, {ntfy: cfg.ntfy});
+      fn(rem);
+      try { await gravarRemoto(rem, sha); pedidosDados = rem; break; }
+      catch(e){ if (tentativa === 2) throw e; }
+    }
+    salvarCache(); info("✔ Salvo. O robô confere a cada 30 min.");
+  } catch(e){ fn(pedidosDados); salvarCache(); info("⚠️ " + e.message + " — salvo só neste aparelho."); }
+  desenharPedidos();
+}
+function salvarCache(){ pedidos = pedidosDados.pedidos = pedidosDados.pedidos || pedidos; store.set("pedidosCache", JSON.stringify(pedidosDados)); }
+function info(t){ $("syncInfo").textContent = t; }
+async function sincronizar(){
+  $("avisoCfg").hidden = configurado();
+  if (!configurado()) return;
+  try { const {dados: rem} = await lerRemoto(); pedidosDados = rem; salvarCache(); desenharPedidos(); info(""); }
+  catch(e){ info("⚠️ " + e.message); }
+}
+
+function resumoEstado(e){
+  const p = [];
+  if (e.q) p.push(`“${e.q}”`);
+  if (e.fMarca) p.push(titulo(e.fMarca)); if (e.fModelo) p.push(titulo(e.fModelo)); if (e.fVersao) p.push(e.fVersao);
+  if (e.fAnoMin || e.fAnoMax) p.push(`ano ${e.fAnoMin || "…"}–${e.fAnoMax || "…"}`);
+  if (e.fPrecoMin || e.fPrecoMax) p.push(`R$ ${e.fPrecoMin ? (+e.fPrecoMin).toLocaleString("pt-BR") : "…"} a ${e.fPrecoMax ? (+e.fPrecoMax).toLocaleString("pt-BR") : "…"}`);
+  if (e.fCor) p.push(titulo(e.fCor)); if (e.fCambio) p.push(e.fCambio); if (e.fKm) p.push(`até ${(+e.fKm).toLocaleString("pt-BR")} km`);
+  if ((e.tipos||[]).length) p.push(e.tipos.join("/"));
+  if (+e.fRaio && +e.fRaio < 100) p.push(`até ${e.fRaio} km de distância`);
+  return p.join(" · ");
+}
+function whatsCliente(p){
+  const d = (p.telefone||"").replace(/\D/g,""); if (d.length < 10) return "";
+  return `https://wa.me/55${d}?text=${encodeURIComponent(`Olá ${p.nome}! Aqui é da D'Thales Veículos. Encontramos um carro do jeito que você procura (${p.descricao || ""}). Posso te passar os detalhes?`)}`;
+}
+
+function desenharPedidos(){
+  $("avisoCfg").hidden = configurado();
+  if (!pedidos.length){ $("pedidos").innerHTML = `<p class="dica">Nenhum pedido. Quando um cliente pedir um carro que você não tem, toque em “+ Novo pedido”.</p>`; return; }
+  const ord = [...pedidos].sort((a,b) => (a.status==="atendido") - (b.status==="atendido") || b.criado_em.localeCompare(a.criado_em));
+  $("pedidos").innerHTML = ord.map(p => {
+    const r = filtrar(Object.assign({}, p.estado, {fPeriodo:"tudo"}), dados.anuncios);
+    const novos = r.filter(a => a.data_ref && a.data_ref > p.criado_em).length;
+    const wa = whatsCliente(p);
+    const feito = p.status === "atendido";
+    return `<div class="pc${r.length && !feito ? " ok" : ""}${feito ? " feito" : ""}" data-id="${esc(p.id)}">
+      <div class="l1"><span class="nome">${esc(p.nome)}</span><span class="data">${new Date(p.criado_em).toLocaleDateString("pt-BR")}${feito ? " · atendido" : ""}</span></div>
+      ${p.descricao ? `<div class="desc">${esc(p.descricao)}</div>` : ""}
+      <div class="dica" style="margin:0">${esc(resumoEstado(p.estado||{}))}</div>
+      <div class="res">${r.length ? `✅ ${r.length} carro${r.length>1?"s":""} no ar agora` : "⏳ Nada no ar ainda — aviso quando aparecer"}${novos ? ` · <span style="color:var(--laranja)">${novos} desde o pedido</span>` : ""}</div>
+      <div class="bts">
+        ${r.length ? `<button data-a="ver">Ver carros</button>` : ""}
+        ${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">WhatsApp cliente</a>` : (p.telefone ? `<span class="dica">${esc(p.telefone)}</span>` : "")}
+        <button data-a="feito">${feito ? "Reabrir" : "Atendido"}</button>
+        <button data-a="apagar">Apagar</button>
+      </div></div>`;
+  }).join("");
+  $("pedidos").querySelectorAll(".pc button").forEach(bt => bt.onclick = () => {
+    const id = bt.closest(".pc").dataset.id, p = pedidos.find(x => x.id === id), a = bt.dataset.a;
+    if (a === "ver"){ aplicarEstado(Object.assign({}, p.estado, {fPeriodo:"tudo"})); aplicar(); window.scrollTo({top: $("contagem").offsetTop - 140, behavior:"smooth"}); }
+    if (a === "feito") mudar(d => { const x = d.pedidos.find(x => x.id === id); if (x) x.status = x.status === "atendido" ? "aberto" : "atendido"; });
+    if (a === "apagar"){ if (bt.dataset.ok){ mudar(d => { d.pedidos = d.pedidos.filter(x => x.id !== id); }); } else { bt.dataset.ok = 1; bt.textContent = "Confirmar?"; } }
+  });
+}
+
+$("novoPedido").onclick = () => {
+  const f = $("formPedido"); f.hidden = !f.hidden;
+  $("pResumo").textContent = "Critério: " + (resumoEstado(estadoAtual()) || "nenhum filtro — use a busca e os filtros antes");
+  if (!$("pDesc").value) $("pDesc").value = $("q").value;
+  if (!f.hidden) $("pNome").focus();
+};
+$("cancelaPedido").onclick = () => { $("formPedido").hidden = true; };
+$("formPedido").onsubmit = ev => {
+  ev.preventDefault();
+  const e = estadoAtual(); delete e.fPeriodo; delete e.fOrdem; delete e.fNovos;
+  const ped = {id: novoId(), nome: $("pNome").value.trim(), telefone: $("pTel").value.trim(), descricao: $("pDesc").value.trim() || resumoEstado(e),
+               estado: e, criado_em: new Date().toISOString(), status: "aberto"};
+  mudar(d => { d.pedidos = d.pedidos || []; d.pedidos.unshift(ped); });
+  ["pNome","pTel","pDesc"].forEach(c => $(c).value = ""); $("formPedido").hidden = true;
+};
+
+$("abrirConfig").onclick = () => {
+  $("cRepo").value = cfg.repo || repoPadrao(); $("cToken").value = cfg.token || ""; $("cSenha").value = cfg.senha || "";
+  $("cNtfy").value = cfg.ntfy || ("radar-dthales-" + novoId()); $("cErro").textContent = "";
+  try { $("config").showModal(); } catch(e){ $("config").setAttribute("open",""); }
+};
+$("copiaNtfy").onclick = async () => { try { await navigator.clipboard.writeText($("cNtfy").value); $("copiaNtfy").textContent = "Copiado"; } catch(e){ $("cNtfy").select(); } };
+$("salvaConfig").onclick = async () => {
+  const novo = {repo: $("cRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""), token: $("cToken").value.trim(), senha: $("cSenha").value, ntfy: $("cNtfy").value.trim()};
+  if (!novo.repo || !novo.token || novo.senha.length < 6){ $("cErro").textContent = "Preencha repositório, chave e uma senha de pelo menos 6 caracteres."; return; }
+  const antigo = cfg; cfg = novo; $("cErro").textContent = "Testando…";
+  try {
+    const {sha, dados: rem} = await lerRemoto();
+    rem.pedidos = rem.pedidos || [];
+    pedidosDados.pedidos.forEach(p => { if (!rem.pedidos.some(x => x.id === p.id)) rem.pedidos.push(p); });  // leva os pedidos deste aparelho
+    rem.config = Object.assign({}, rem.config, {ntfy: rem.config && rem.config.ntfy ? rem.config.ntfy : novo.ntfy});
+    cfg.ntfy = rem.config.ntfy;
+    await gravarRemoto(rem, sha);
+    pedidosDados = rem; salvarCache(); store.set("cfgAvisos", JSON.stringify(cfg));
+    try { await fetch("https://ntfy.sh/", {method:"POST", body: JSON.stringify({topic: cfg.ntfy, title:"Radar D'Thales", message:"✅ Avisos ligados! Você vai receber aqui quando aparecer carro para um pedido.", tags:["white_check_mark"]})}); } catch(e){}
+    $("config").close(); desenharPedidos(); info("✔ Avisos configurados. Mandei uma notificação de teste para o ntfy.");
+  } catch(e){ cfg = antigo; $("cErro").textContent = e.message; }
+};
+
+$("abrirFiltros").onclick = () => $("filtros").classList.toggle("aberto");
+$("fechar").onclick = () => { $("filtros").classList.remove("aberto"); window.scrollTo({top:0}); };
+$("limpar").onclick = () => { aplicarEstado({}); aplicar(); };
+$("fMarca").onchange = () => { atualizarModelos(); aplicar(); };
+["fModelo","fCor","fCambio","fVend","fLoja","fOrdem","fNovos","fSemMinha"].forEach(c => $(c).onchange = aplicar);
+["q","fVersao","fAnoMin","fAnoMax","fPrecoMin","fPrecoMax","fKm","fRaio"].forEach(c => $(c).oninput = aplicar);
+function marcarPeriodo(){ document.querySelectorAll("#periodo button").forEach(b => b.classList.toggle("on", b.dataset.p === $("fPeriodo").value)); }
+document.querySelectorAll("#periodo button").forEach(b => b.onclick = () => { $("fPeriodo").value = b.dataset.p; marcarPeriodo(); aplicar(); });
+$("maisBtn").onclick = () => { limite += 40; desenhar(); };
+$("recarregar").onclick = carregar;
+
+const salvos = lerJSON("filtros", {});
+carregar().then(() => {
+  aplicarEstado(salvos); aplicar(); sincronizar();
+  store.set("ultimaVisita", dados.atualizado_em || new Date().toISOString());
+});
+setInterval(carregar, 5*60*1000);
+}
+</script>
+</body>
+</html>
