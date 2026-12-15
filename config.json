@@ -1,79 +1,208 @@
 {
-  "origem": { "cidade": "Bebedouro", "uf": "SP", "lat": -20.9494, "lon": -48.4792 },
+  "origem": {
+    "cidade": "Bebedouro",
+    "uf": "SP",
+    "lat": -20.9494,
+    "lon": -48.4792
+  },
   "raio_km": 100,
   "minha_loja": "D'Thales",
   "dias_para_remover_anuncio_sumido": 15,
-
   "fontes": {
     "olx": {
-      "ativo": true,
+      "ativo": false,
       "paginas": 15,
       "urls": [
-        { "tipo": "Carro", "url": "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sp/regiao-de-sao-jose-do-rio-preto/bebedouro?sf=1" },
-        { "tipo": "Moto", "url": "https://www.olx.com.br/autos-e-pecas/motos/estado-sp/regiao-de-sao-jose-do-rio-preto/bebedouro?sf=1" },
-        { "tipo": "Carro", "url": "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sp/regiao-de-sao-jose-do-rio-preto?sf=1" },
-        { "tipo": "Carro", "url": "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sp/regiao-de-ribeirao-preto?sf=1" },
-        { "tipo": "Moto", "url": "https://www.olx.com.br/autos-e-pecas/motos/estado-sp/regiao-de-sao-jose-do-rio-preto?sf=1" },
-        { "tipo": "Moto", "url": "https://www.olx.com.br/autos-e-pecas/motos/estado-sp/regiao-de-ribeirao-preto?sf=1" },
-        { "tipo": "Caminhão", "url": "https://www.olx.com.br/autos-e-pecas/caminhoes/estado-sp/regiao-de-sao-jose-do-rio-preto?sf=1" },
-        { "tipo": "Caminhão", "url": "https://www.olx.com.br/autos-e-pecas/caminhoes/estado-sp/regiao-de-ribeirao-preto?sf=1" }
+        {
+          "tipo": "Carro",
+          "url": "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sp/regiao-de-sao-jose-do-rio-preto/bebedouro?sf=1"
+        },
+        {
+          "tipo": "Moto",
+          "url": "https://www.olx.com.br/autos-e-pecas/motos/estado-sp/regiao-de-sao-jose-do-rio-preto/bebedouro?sf=1"
+        },
+        {
+          "tipo": "Carro",
+          "url": "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sp/regiao-de-sao-jose-do-rio-preto?sf=1"
+        },
+        {
+          "tipo": "Carro",
+          "url": "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-sp/regiao-de-ribeirao-preto?sf=1"
+        },
+        {
+          "tipo": "Moto",
+          "url": "https://www.olx.com.br/autos-e-pecas/motos/estado-sp/regiao-de-sao-jose-do-rio-preto?sf=1"
+        },
+        {
+          "tipo": "Moto",
+          "url": "https://www.olx.com.br/autos-e-pecas/motos/estado-sp/regiao-de-ribeirao-preto?sf=1"
+        },
+        {
+          "tipo": "Caminhão",
+          "url": "https://www.olx.com.br/autos-e-pecas/caminhoes/estado-sp/regiao-de-sao-jose-do-rio-preto?sf=1"
+        },
+        {
+          "tipo": "Caminhão",
+          "url": "https://www.olx.com.br/autos-e-pecas/caminhoes/estado-sp/regiao-de-ribeirao-preto?sf=1"
+        }
       ]
     },
-    "webmotors": { "ativo": true, "paginas": 80, "tipos": ["Carro", "Moto"] },
-    "mercadolivre": { "ativo": true, "tipos": ["Carro", "Moto", "Caminhão"], "max_por_cidade": 400 }
+    "webmotors": {
+      "ativo": false,
+      "paginas": 80,
+      "tipos": [
+        "Carro",
+        "Moto"
+      ]
+    },
+    "mercadolivre": {
+      "ativo": true,
+      "tipos": [
+        "Carro",
+        "Moto",
+        "Caminhão"
+      ],
+      "max_por_cidade": 400
+    },
+    "_obs": "OLX e Webmotors bloqueiam robôs: ficam como busca manual (botões no app). Mercado Livre só com a chave oficial.",
+    "mobiauto": {
+      "ativo": true,
+      "tipos": [
+        "carros",
+        "motos"
+      ],
+      "cidades": [
+        {
+          "nome": "Bebedouro",
+          "slug": "sp-bebedouro",
+          "max_paginas": 20
+        },
+        {
+          "nome": "Monte Azul Paulista",
+          "slug": "sp-monte-azul-paulista",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Viradouro",
+          "slug": "sp-viradouro",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Pirangi",
+          "slug": "sp-pirangi",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Terra Roxa",
+          "slug": "sp-terra-roxa",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Colina",
+          "slug": "sp-colina",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Pitangueiras",
+          "slug": "sp-pitangueiras",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Taiaçu",
+          "slug": "sp-taiacu",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Taiúva",
+          "slug": "sp-taiuva",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Monte Alto",
+          "slug": "sp-monte-alto",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Jaboticabal",
+          "slug": "sp-jaboticabal",
+          "max_paginas": 20
+        },
+        {
+          "nome": "Barretos",
+          "slug": "sp-barretos",
+          "max_paginas": 20
+        },
+        {
+          "nome": "Olímpia",
+          "slug": "sp-olimpia",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Severínia",
+          "slug": "sp-severinia",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Guaíra",
+          "slug": "sp-guaira",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Taquaritinga",
+          "slug": "sp-taquaritinga",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Catanduva",
+          "slug": "sp-catanduva",
+          "max_paginas": 20
+        },
+        {
+          "nome": "Sertãozinho",
+          "slug": "sp-sertaozinho",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Matão",
+          "slug": "sp-matao",
+          "max_paginas": 15
+        },
+        {
+          "nome": "Ribeirão Preto",
+          "slug": "sp-ribeirao-preto",
+          "max_paginas": 25
+        },
+        {
+          "nome": "São José do Rio Preto",
+          "slug": "sp-sao-jose-do-rio-preto",
+          "max_paginas": 25
+        }
+      ]
+    }
   },
-
   "lojas": [
-    { "nome": "D'Thales Veículos", "cidade": "Bebedouro", "plataforma": "autocerto",
-      "url": "https://www.dthalesveiculos.com.br/Veiculos", "telefone": "(17) 99156-0957" },
-    { "nome": "Eldorado Veículos", "cidade": "Bebedouro", "plataforma": "boom",
-      "url": "https://eldoradoveiculosbebedouro.com.br/estoque", "telefone": "(17) 98157-4111" },
-    { "nome": "Claudião Veículos", "cidade": "Bebedouro", "plataforma": "wordpress",
-      "url": "https://claudiaoveiculos.com.br/carros/", "telefone": "(17) 99611-0195" },
-
-    { "nome": "Claudião Veículos", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/comprar/estoque/claudiao-veic--50012", "telefone": "(17) 99611-0195" },
-    { "nome": "Eldorado Veículos", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/comprar/estoque/eldorado-veiculos-59150", "telefone": "(17) 98157-4111" },
-    { "nome": "D'Thales Veículos", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/comprar/estoque/grupo-d-thales-veiculos-24537", "telefone": "(17) 99156-0957" },
-    { "nome": "Gustavo Alexandre Multimarcas", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/comprar/estoque/gustavo-alexandre-multimarcas-ltda-88280", "telefone": "(17) 99123-7276" },
-    { "nome": "Karrão Veículos", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/estoque/karrao-veiculos-11350" },
-    { "nome": "KsR Veículos", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/comprar/estoque/ksr-veiculos-54546" },
-    { "nome": "Videira Veículos", "cidade": "Bebedouro", "plataforma": "mobiauto",
-      "url": "https://www.mobiauto.com.br/comprar/estoque/videira-veiculos-123369" },
-    { "nome": "Vecol Seminovos", "cidade": "Bebedouro", "fonte": "CarroSP",
-      "url": "https://carrosp.com.br/bebedouro-sp/vecol-seminovos-bebedouro/",
-      "padrao_link": "/comprar/[^\"'#?]+/\\d{6,}/", "telefone": "(17) 99792-5949" },
-
-    { "nome": "iCarros · Bebedouro", "agregador": true, "fonte": "iCarros", "cidade": "Bebedouro",
-      "url": "https://www.icarros.com.br/comprar/usados/bebedouro-sp", "paginacao": "?pag={n}", "max_paginas": 30 },
-    { "nome": "iCarros · Barretos", "agregador": true, "fonte": "iCarros", "cidade": "Barretos",
-      "url": "https://www.icarros.com.br/comprar/usados/barretos-sp", "paginacao": "?pag={n}", "max_paginas": 30 },
-    { "nome": "iCarros · Catanduva", "agregador": true, "fonte": "iCarros", "cidade": "Catanduva",
-      "url": "https://www.icarros.com.br/comprar/usados/catanduva-sp", "paginacao": "?pag={n}", "max_paginas": 30 },
-    { "nome": "iCarros · Jaboticabal", "agregador": true, "fonte": "iCarros", "cidade": "Jaboticabal",
-      "url": "https://www.icarros.com.br/comprar/usados/jaboticabal-sp", "paginacao": "?pag={n}", "max_paginas": 30 },
-    { "nome": "iCarros · Ribeirão Preto", "agregador": true, "fonte": "iCarros", "cidade": "Ribeirão Preto",
-      "url": "https://www.icarros.com.br/comprar/usados/ribeirao-preto-sp", "paginacao": "?pag={n}", "max_paginas": 30 },
-
-    { "nome": "Mobiauto · Bebedouro", "agregador": true, "plataforma": "mobiauto", "cidade": "Bebedouro",
-      "url": "https://www.mobiauto.com.br/comprar/carros/sp-bebedouro", "max_paginas": 30 },
-    { "nome": "Mobiauto · Barretos", "agregador": true, "plataforma": "mobiauto", "cidade": "Barretos",
-      "url": "https://www.mobiauto.com.br/comprar/carros/sp-barretos", "max_paginas": 30 },
-    { "nome": "Mobiauto · Catanduva", "agregador": true, "plataforma": "mobiauto", "cidade": "Catanduva",
-      "url": "https://www.mobiauto.com.br/comprar/carros/sp-catanduva", "max_paginas": 30 },
-    { "nome": "Mobiauto · Jaboticabal", "agregador": true, "plataforma": "mobiauto", "cidade": "Jaboticabal",
-      "url": "https://www.mobiauto.com.br/comprar/carros/sp-jaboticabal", "max_paginas": 30 },
-    { "nome": "Mobiauto · Olímpia", "agregador": true, "plataforma": "mobiauto", "cidade": "Olímpia",
-      "url": "https://www.mobiauto.com.br/comprar/carros/sp-olimpia", "max_paginas": 30 },
-    { "nome": "Mobiauto · Monte Azul Paulista", "agregador": true, "plataforma": "mobiauto", "cidade": "Monte Azul Paulista",
-      "url": "https://www.mobiauto.com.br/comprar/carros/sp-monte-azul-paulista", "max_paginas": 10 }
+    {
+      "nome": "D'Thales Veículos",
+      "cidade": "Bebedouro",
+      "plataforma": "autocerto",
+      "url": "https://www.dthalesveiculos.com.br/Veiculos",
+      "telefone": "(17) 99156-0957"
+    },
+    {
+      "nome": "Eldorado Veículos",
+      "cidade": "Bebedouro",
+      "plataforma": "boom",
+      "url": "https://eldoradoveiculosbebedouro.com.br/estoque",
+      "telefone": "(17) 98157-4111"
+    },
+    {
+      "nome": "Claudião Veículos",
+      "cidade": "Bebedouro",
+      "plataforma": "wordpress",
+      "url": "https://claudiaoveiculos.com.br/carros/",
+      "telefone": "(17) 99611-0195"
+    }
   ],
-
   "contatos_lojas": {
     "VRJ Veículos": "(17) 99116-2460"
   }
