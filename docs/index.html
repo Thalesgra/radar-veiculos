@@ -243,12 +243,29 @@
 <dialog id="config">
   <form method="dialog">
     <h3>⚙️ Configurações</h3>
+    <div id="qrArea" class="caixa" style="margin:10px 0;background:var(--brand2);border:0">
+      <div id="qrLer">
+        <b>Configurar este celular em 10 segundos</b>
+        <p class="dica" style="color:#334155">No notebook (ou celular) que já funciona, abra ⚙️ → <b>Mostrar QR</b>. Depois toque aqui:</p>
+        <button type="button" class="btn azul" id="btnLerQr" style="width:100%">📷 Ler QR code</button>
+        <video id="qrVideo" playsinline muted hidden style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>
+      </div>
+      <div id="qrMostrar" hidden>
+        <b>Configurar outro celular</b>
+        <p class="dica" style="color:#334155">No outro celular: abra o app → ⚙️ → <b>Ler QR code</b> e aponte para este código. Mostre só para gente da loja: ele dá acesso aos clientes.</p>
+        <button type="button" class="btn azul" id="btnMostrarQr" style="width:100%">📲 Mostrar QR</button>
+        <div id="qrBox" hidden style="background:#fff;padding:14px;border-radius:12px;margin-top:10px;display:flex;justify-content:center"></div>
+      </div>
+      <p class="dica erro" id="qrErro"></p>
+    </div>
+    <details><summary>Preencher à mão</summary>
     <p class="dica">Faça uma vez em cada celular. Os clientes ficam guardados <b>com senha</b> (ninguém lê nome e celular sem ela) e chega aviso no app <b>ntfy</b> quando aparecer o carro.</p>
     <label for="cfRepo">Projeto</label><input class="campo" id="cfRepo" autocomplete="off">
     <label for="cfToken">Chave do GitHub</label><input class="campo" id="cfToken" type="password" autocomplete="off" placeholder="github_pat_...">
     <label for="cfSenha">Senha dos clientes</label><input class="campo" id="cfSenha" type="password" autocomplete="off">
     <label>Canal de avisos (no app ntfy)</label>
     <div style="display:flex;gap:6px"><input class="campo" id="cfNtfy" readonly><button type="button" class="btn cinza" id="copiaNtfy">Copiar</button></div>
+    </details>
     <p class="dica erro" id="cfErro"></p>
     <div class="acoes" style="margin-top:12px"><button value="cancel" class="cinza" formnovalidate>Fechar</button><button type="button" class="azul" id="salvaConfig" style="flex:2">Salvar</button></div>
   </form>
@@ -752,6 +769,7 @@ $("maisBtn").onclick = () => { limite += 30; desenhar(); };
 $("abrirConfig").onclick = () => {
   $("cfRepo").value = cfg.repo || repoPadrao(); $("cfToken").value = cfg.token || ""; $("cfSenha").value = cfg.senha || "";
   $("cfNtfy").value = cfg.ntfy || (pedidosDados.config && pedidosDados.config.ntfy) || ("radar-dthales-" + novoId()); $("cfErro").textContent = "";
+  $("qrLer").hidden = configurado(); $("qrMostrar").hidden = !configurado(); $("qrErro").textContent = "";
   try { $("config").showModal(); } catch(e){ $("config").setAttribute("open", ""); }
 };
 $("copiaNtfy").onclick = async () => { try { await navigator.clipboard.writeText($("cfNtfy").value); $("copiaNtfy").textContent = "Copiado"; } catch(e){ $("cfNtfy").select(); } };
@@ -770,6 +788,68 @@ $("salvaConfig").onclick = async () => {
     $("config").close(); desenharClientes(); info("✔ Configurado. Os clientes ficam iguais em todos os celulares configurados.");
   } catch(e){ cfg = antigo; $("cfErro").textContent = e.message; }
 };
+
+
+// ================== CONFIGURAR POR QR CODE ==================
+const carregarScript = src => new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => erro(new Error("Sem internet para carregar o leitor")); document.head.appendChild(sc); });
+const codificar = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const decodificar = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
+function pacoteDeTexto(txt){
+  const m = String(txt).match(/[#&?]cfg=([A-Za-z0-9_-]+)/) || String(txt).match(/^RADAR1:([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try { const o = decodificar(m[1]); return o && o.token && o.senha ? o : null; } catch(e){ return null; }
+}
+async function aplicarPacote(o){
+  $("cfRepo").value = o.repo || repoPadrao(); $("cfToken").value = o.token; $("cfSenha").value = o.senha; if (o.ntfy) $("cfNtfy").value = o.ntfy;
+  $("qrErro").textContent = "Lido! Salvando…";
+  await $("salvaConfig").onclick();
+  if (configurado()){ $("qrErro").textContent = ""; info("✔ Celular configurado pelo QR code."); }
+  else $("qrErro").textContent = $("cfErro").textContent || "Não consegui salvar.";
+}
+let lendo = null;
+function pararLeitura(){ if (lendo){ lendo.getTracks().forEach(t => t.stop()); lendo = null; } $("qrVideo").hidden = true; }
+$("btnLerQr").onclick = async () => {
+  $("qrErro").textContent = "";
+  try {
+    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js");
+    lendo = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
+  } catch(e){ $("qrErro").textContent = "Não consegui abrir a câmera. Permita o uso da câmera para este site e tente de novo."; return; }
+  const v = $("qrVideo"); v.srcObject = lendo; v.hidden = false; await v.play();
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d", {willReadFrequently: true});
+  const passo = async () => {
+    if (!lendo) return;
+    if (v.videoWidth){
+      cv.width = v.videoWidth; cv.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+      const r = window.jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+      if (r && r.data){
+        const o = pacoteDeTexto(r.data);
+        if (o){ pararLeitura(); await aplicarPacote(o); return; }
+        $("qrErro").textContent = "Esse QR não é o do Radar D'Thales.";
+      }
+    }
+    requestAnimationFrame(passo);
+  };
+  passo();
+};
+$("btnMostrarQr").onclick = async () => {
+  if (!configurado()){ $("qrErro").textContent = "Este aparelho ainda não está configurado."; return; }
+  try { await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"); }
+  catch(e){ $("qrErro").textContent = e.message; return; }
+  const box = $("qrBox"); box.innerHTML = ""; box.hidden = false;
+  const url = location.origin + location.pathname + "#cfg=" + codificar({repo: cfg.repo, token: cfg.token, senha: cfg.senha, ntfy: cfg.ntfy});
+  new QRCode(box, {text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.L});
+  $("btnMostrarQr").textContent = "Esconder QR"; $("btnMostrarQr").onclick = () => { box.hidden = true; box.innerHTML = ""; $("btnMostrarQr").textContent = "📲 Mostrar QR"; $("btnMostrarQr").onclick = mostrarQrOriginal; };
+};
+const mostrarQrOriginal = $("btnMostrarQr").onclick;
+$("config").addEventListener("close", () => { pararLeitura(); $("qrBox").hidden = true; $("qrBox").innerHTML = ""; $("btnMostrarQr").textContent = "📲 Mostrar QR"; $("btnMostrarQr").onclick = mostrarQrOriginal; });
+// QR lido pela câmera normal do celular: abre o app com #cfg=… no endereço
+(async () => {
+  const o = pacoteDeTexto(location.hash);
+  if (!o) return;
+  history.replaceState(null, "", location.pathname + location.search);   // tira a chave do endereço
+  $("abrirConfig").onclick(); await aplicarPacote(o);
+  if (configurado()) setTimeout(() => $("config").close(), 1500);
+})();
 
 async function carregar(){
   try {
