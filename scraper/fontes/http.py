@@ -22,7 +22,7 @@ def baixar(url: str, headers: dict | None = None, tentativas: int = 2) -> str:
     for i in range(tentativas):
         try:
             req = urllib.request.Request(url, headers=h)
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 corpo = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
                     corpo = gzip.decompress(corpo)
