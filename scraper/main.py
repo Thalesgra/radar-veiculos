@@ -10,7 +10,7 @@ import traceback
 from datetime import datetime, timedelta, timezone
 
 from .cidades import Localizador, haversine_km, normalizar
-from .fontes import lojas, mercadolivre, olx, webmotors
+from .fontes import lojas, mercadolivre, mobiauto, olx, webmotors
 from . import pedidos
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +36,9 @@ def rodar_fontes(cfg, origem):
     if fontes.get("webmotors", {}).get("ativo"):
         wm = dict(fontes["webmotors"], raio_km=cfg["raio_km"])
         tarefas.append(("Webmotors", lambda: webmotors.buscar(wm, origem)))
-    if fontes.get("mercadolivre", {}).get("ativo"):
+    if fontes.get("mobiauto", {}).get("ativo"):
+        tarefas.append(("Mobiauto", lambda: mobiauto.buscar(fontes["mobiauto"])))
+    if fontes.get("mercadolivre", {}).get("ativo") and os.environ.get("ML_ACCESS_TOKEN"):
         tarefas.append(("Mercado Livre", lambda: mercadolivre.buscar(fontes["mercadolivre"])))
 
     anuncios, status = [], []
@@ -139,7 +141,7 @@ def main(demo=False):
     for a in novos:
         if not a.get("id") or a["id"] in vistos:
             continue
-        coords = loc.coordenadas(a.get("cidade"), a.get("uf"))
+        coords = tuple(a["coords"]) if a.get("coords") else loc.coordenadas(a.get("cidade"), a.get("uf"))
         dist = round(haversine_km(origem, coords), 1) if coords else None
         if dist is not None and dist > raio:
             continue
