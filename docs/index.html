@@ -811,7 +811,7 @@ function pararLeitura(){ if (lendo){ lendo.getTracks().forEach(t => t.stop()); l
 $("btnLerQr").onclick = async () => {
   $("qrErro").textContent = "";
   try {
-    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js");
+    await carregarScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js");
     lendo = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
   } catch(e){ $("qrErro").textContent = "Não consegui abrir a câmera. Permita o uso da câmera para este site e tente de novo."; return; }
   const v = $("qrVideo"); v.srcObject = lendo; v.hidden = false; await v.play();
